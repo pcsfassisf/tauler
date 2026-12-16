@@ -1,0 +1,2650 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generador de Plantilles per a Robots Educatius</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Fredoka:wght@600;700&family=Inter:wght@400;500;600;700;800&family=Nunito:wght@700;800;900&family=Patrick+Hand&family=Playwrite+ES:wght@400&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+        .font-rounded-title {
+            font-family: 'Nunito', sans-serif;
+        }
+        .bg-checkerboard {
+            background-color: #f1f5f9;
+            background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+            background-size: 16px 16px;
+        }
+    </style>
+</head>
+<body class="min-h-screen lg:h-screen lg:h-[100dvh] flex flex-col lg:overflow-hidden">
+
+    <!-- Capçalera institucional del centre -->
+    <header class="bg-[#4338CA] text-white px-3 sm:px-6 py-2 sm:py-2.5 flex items-center justify-between gap-2 sm:gap-3 sticky top-0 z-30 shadow-md shrink-0">
+        <div class="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
+            <div class="w-9 h-9 sm:w-12 sm:h-12 bg-white rounded-xl p-1 flex items-center justify-center shadow-sm shrink-0 overflow-hidden">
+                <img
+                    src="./Logotip%20SFa.png"
+                    alt="Logotip CC Sant Francesc d'Assís - Ferreries"
+                    class="w-full h-full object-contain"
+                    onerror="this.onerror=null; this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2216%22 fill=%22%23ffffff%22/><text x=%2250%22 y=%2256%22 font-family=%22Georgia,serif%22 font-size=%2244%22 font-weight=%22bold%22 text-anchor=%22middle%22 fill=%22%230f172a%22>Sf<tspan fill=%22%232ca0a8%22>a</tspan></text><text x=%2250%22 y=%2282%22 font-family=%22sans-serif%22 font-size=%229.5%22 text-anchor=%22middle%22 fill=%22%23334155%22>CC Sant Francesc</text></svg>';"
+                />
+            </div>
+            <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-2">
+                    <h1 id="ui-header-title" class="font-rounded-title text-sm sm:text-xl font-extrabold tracking-tight leading-tight truncate">
+                        Generador de Plantilles per a Robots Educatius
+                    </h1>
+                    <span class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-white/15 border border-white/25 text-indigo-50">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                        <span id="ui-header-badge">Impressió a escala real 1:1 (PDF)</span>
+                    </span>
+                </div>
+                <p class="text-[11px] sm:text-sm text-indigo-100 font-normal truncate">
+                    CC Sant Francesc d'Assís - Ferreries <span id="ui-header-subtitle" class="hidden sm:inline">• Robòtica Educativa i Pensament Computacional</span>
+                </p>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <!-- Selector d'idioma personalitzat amb banderes SVG -->
+            <div id="lang-dropdown" class="relative">
+                <button id="lang-dropdown-btn" type="button" onclick="toggleLangMenu(event)" aria-label="Idioma / Language" class="px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-bold bg-white/15 hover:bg-white/25 text-white border border-white/25 focus:outline-none focus:ring-2 focus:ring-white/50 flex items-center gap-1.5 cursor-pointer transition shadow-2xs">
+                    <span id="lang-current-flag" class="inline-flex items-center shrink-0"></span>
+                    <span id="lang-current-code">CA</span>
+                    <svg class="w-3.5 h-3.5 opacity-80" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                    </svg>
+                </button>
+                <div id="lang-dropdown-menu" class="hidden absolute right-0 mt-1.5 w-40 bg-white rounded-xl shadow-xl border border-slate-200 py-1 z-50 text-slate-800 overflow-hidden">
+                </div>
+            </div>
+
+            <button type="button" onclick="openHelpModal()" class="px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-bold bg-white/15 hover:bg-white/25 text-white border border-white/25 transition flex items-center gap-1.5 shrink-0 shadow-2xs" title="Ajuda">
+                <span>❓</span> <span id="ui-btn-help">Ajuda</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Workspace: 3-Column Layout -->
+    <main class="flex-1 min-h-0 max-w-[1720px] w-full mx-auto px-3 sm:px-5 py-2.5 lg:py-3 flex flex-col">
+        <div class="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-stretch">
+
+            <!-- LEFT COLUMN: General Settings, Dimensions & 1:1 PDF Export -->
+            <aside class="lg:col-span-2 lg:h-full lg:overflow-y-auto space-y-2.5 pr-0.5">
+                <section class="bg-white rounded-2xl border border-slate-200 p-3 shadow-sm space-y-3">
+                    <!-- Project Title -->
+                    <div>
+                        <label for="projectTitleInput" id="ui-lbl-project-title" class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">Títol del taulell</label>
+                        <input id="projectTitleInput" type="text" placeholder="Ex: El bosc dels animals..."
+                            class="w-full px-2.5 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition">
+                    </div>
+
+                    <!-- Format / Robot Size Selector -->
+                    <div class="pt-2 border-t border-slate-100">
+                        <span id="ui-lbl-format" class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-1.5">Mida de casella / format</span>
+                        <div class="flex flex-col gap-1.5">
+                            <button type="button" id="fmt-mtiny-btn" onclick="selectFormat('mtiny')" class="w-full px-2.5 py-2 rounded-xl border-2 border-indigo-600 bg-indigo-50/70 text-indigo-900 flex items-center gap-2.5 text-left transition shadow-2xs">
+                                <span class="text-base shrink-0">🐼</span>
+                                <div class="min-w-0">
+                                    <div class="text-xs font-extrabold leading-tight">mTiny</div>
+                                    <div class="text-[10px] opacity-80">17,5 × 17,5 cm</div>
+                                </div>
+                            </button>
+                            <button type="button" id="fmt-beebot-btn" onclick="selectFormat('beebot')" class="w-full px-2.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 flex items-center gap-2.5 text-left transition">
+                                <span class="text-base shrink-0">🐝</span>
+                                <div class="min-w-0">
+                                    <div class="text-xs font-extrabold leading-tight">Bee-Bot</div>
+                                    <div class="text-[10px] opacity-75">15,0 × 15,0 cm</div>
+                                </div>
+                            </button>
+                            <button type="button" id="fmt-a4-btn" onclick="selectFormat('a4')" class="w-full px-2.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 flex items-center gap-2.5 text-left transition">
+                                <span class="text-base shrink-0">📄</span>
+                                <div class="min-w-0">
+                                    <div class="text-xs font-extrabold leading-tight">Full A4</div>
+                                    <div class="text-[10px] opacity-75">19,0 × 19,0 cm (marge 1 cm)</div>
+                                </div>
+                            </button>
+                            <button type="button" id="fmt-a3-btn" onclick="selectFormat('a3')" class="w-full px-2.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 flex items-center gap-2.5 text-left transition">
+                                <span class="text-base shrink-0">📰</span>
+                                <div class="min-w-0">
+                                    <div class="text-xs font-extrabold leading-tight">Full A3</div>
+                                    <div class="text-[10px] opacity-75">27,7 × 27,7 cm (marge 1 cm)</div>
+                                </div>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Grid Rows & Columns -->
+                    <div class="pt-2 border-t border-slate-100 space-y-2">
+                        <span id="ui-lbl-dimensions" class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Dimensions graella</span>
+                        <div class="grid grid-cols-2 gap-1.5">
+                            <div class="bg-slate-50 border border-slate-200 rounded-lg p-1.5 text-center">
+                                <label for="rowsInput" id="ui-lbl-rows" class="block text-[9px] font-bold uppercase text-slate-400">Files</label>
+                                <div class="flex items-center justify-center gap-1 mt-0.5">
+                                    <button type="button" onclick="updateDimensions(state.rows - 1, state.cols)" class="w-5 h-5 rounded bg-white border border-slate-200 text-xs font-bold hover:bg-slate-100">-</button>
+                                    <input id="rowsInput" type="number" min="1" max="8" value="3" onchange="updateDimensions(this.value, state.cols)" class="w-7 text-center text-xs font-extrabold bg-transparent">
+                                    <button type="button" onclick="updateDimensions(state.rows + 1, state.cols)" class="w-5 h-5 rounded bg-white border border-slate-200 text-xs font-bold hover:bg-slate-100">+</button>
+                                </div>
+                            </div>
+                            <div class="bg-slate-50 border border-slate-200 rounded-lg p-1.5 text-center">
+                                <label for="colsInput" id="ui-lbl-cols" class="block text-[9px] font-bold uppercase text-slate-400">Columnes</label>
+                                <div class="flex items-center justify-center gap-1 mt-0.5">
+                                    <button type="button" onclick="updateDimensions(state.rows, state.cols - 1)" class="w-5 h-5 rounded bg-white border border-slate-200 text-xs font-bold hover:bg-slate-100">-</button>
+                                    <input id="colsInput" type="number" min="1" max="8" value="4" onchange="updateDimensions(state.rows, this.value)" class="w-7 text-center text-xs font-extrabold bg-transparent">
+                                    <button type="button" onclick="updateDimensions(state.rows, state.cols + 1)" class="w-5 h-5 rounded bg-white border border-slate-200 text-xs font-bold hover:bg-slate-100">+</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Total Size Summary -->
+                        <div class="bg-indigo-50/60 border border-indigo-100 rounded-xl p-2 text-[11px] space-y-1">
+                            <div class="flex justify-between">
+                                <span id="ui-lbl-total-size" class="text-slate-500">Mida total:</span>
+                                <span id="totalDimensionsLabel" class="font-bold text-indigo-900">70,0 × 52,5 cm</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span id="ui-lbl-total-sheets" class="text-slate-500">Fulls:</span>
+                                <span id="totalSheetsLabel" class="font-bold text-slate-700">12 (4×3)</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Export PDF Section -->
+                    <div class="pt-2 border-t border-slate-100 space-y-1.5">
+                        <span id="ui-lbl-export-section" class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Exporta el taulell</span>
+                        <button type="button" onclick="exportToPDF()" class="w-full py-2 px-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition flex items-center justify-center gap-1.5">
+                            <span>🖨️</span> <span id="ui-btn-pdf-cells">PDF 1:1 (Per caselles)</span>
+                        </button>
+                        <button type="button" onclick="exportSingleSheetPDF()" class="w-full py-1.5 px-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition flex items-center justify-center gap-1.5">
+                            <span>🗺️</span> <span id="ui-btn-pdf-full">PDF Taulell complet</span>
+                        </button>
+                    </div>
+                </section>
+            </aside>
+
+            <!-- CENTER COLUMN: Interactive Grid Designer & Sheet Preview -->
+            <div class="lg:col-span-7 lg:h-full min-h-0 flex flex-col">
+                <div class="flex-1 min-h-0 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+                    <!-- Preview Mode Tabs & Clear Grid Button -->
+                    <div class="border-b border-slate-200 px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 bg-slate-50/70 shrink-0">
+                        <div class="flex items-center gap-1 bg-slate-200/70 p-1 rounded-xl">
+                            <button type="button" id="tabGridBtn" onclick="switchPreviewTab('grid')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-indigo-700 shadow-xs transition">
+                                🧩 Vista General
+                            </button>
+                            <button type="button" id="tabA4Btn" onclick="switchPreviewTab('a4')" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">
+                                📄 Vista de full A4/A3 (1:1)
+                            </button>
+                        </div>
+
+                        <div class="flex items-center gap-2">
+                            <span id="ui-grid-helper" class="hidden xl:inline text-[11px] text-slate-500">Clic per editar · Arrossega per intercanviar</span>
+                            <button type="button" onclick="openConfirmModal()" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition flex items-center gap-1">
+                                <span>🗑️</span> <span id="ui-btn-clear-grid">Neteja graella</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Interactive Grid View -->
+                    <div id="gridPreviewContainer" class="flex-1 min-h-0 bg-checkerboard p-3 sm:p-5 flex items-center justify-center overflow-auto">
+                        <div id="matGridContainer" class="grid gap-1.5 bg-slate-300/70 p-2 rounded-2xl shadow-inner border border-slate-300"></div>
+                    </div>
+
+                    <!-- 1:1 Sheet View -->
+                    <div id="a4PreviewContainer" class="hidden flex-1 min-h-0 bg-checkerboard p-3 sm:p-4 flex flex-col items-center justify-between gap-2 overflow-auto">
+                        <div class="flex items-center justify-between w-full max-w-2xl px-2">
+                            <span id="ui-a4-preview-caption" class="text-xs font-semibold text-slate-600">Previsualització exacta amb pestanyes d'enganxar (COLA)</span>
+                            <div class="flex items-center gap-2">
+                                <span id="ui-minimap-label" class="text-xs font-bold text-slate-500">Mapa:</span>
+                                <div id="sheetMinimapGrid" class="grid gap-1 bg-slate-200 p-1 rounded-lg"></div>
+                            </div>
+                        </div>
+                        <div class="flex-1 min-h-0 flex items-center justify-center w-full">
+                            <canvas id="a4PreviewCanvas" class="max-h-full max-w-full bg-white shadow-lg border border-slate-300 rounded-sm"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT COLUMN: Cell Editor -->
+            <aside class="lg:col-span-3 lg:h-full lg:overflow-y-auto space-y-2.5 pl-0.5">
+                <section class="bg-white rounded-2xl border border-slate-200 p-3 shadow-sm space-y-3">
+                    <!-- Selected Cell Header -->
+                    <div class="flex items-center justify-between pb-2 border-b border-slate-100">
+                        <div>
+                            <h2 id="ui-editor-title" class="font-rounded-title text-sm font-extrabold text-slate-800">Editor de casella</h2>
+                            <p class="text-[11px] text-slate-500"><span id="ui-editing-prefix">Editant:</span> <strong id="selectedCellBadge" class="text-indigo-600">(1, 1)</strong></p>
+                        </div>
+                        <button type="button" onclick="clearSelectedCell()" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-rose-50 text-slate-600 hover:text-rose-700 border border-slate-200 text-[11px] font-semibold transition">
+                            🧹 <span id="ui-btn-clear-cell">Buida casella</span>
+                        </button>
+                    </div>
+
+                    <!-- 1. Content: Text & Font -->
+                    <div class="space-y-2">
+                        <span id="ui-sec-content" class="block text-[10px] font-extrabold uppercase tracking-wider text-indigo-600">🔤 Contingut</span>
+
+                        <div>
+                            <label for="cellTextInput" id="ui-lbl-cell-text" class="block text-[10px] font-bold text-slate-500 mb-1">Text o número</label>
+                            <input id="cellTextInput" type="text" placeholder="Ex: 1, Sortida, A..."
+                                class="w-full px-2.5 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white">
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-1.5">
+                            <div>
+                                <label for="cellFontSelect" id="ui-lbl-font" class="block text-[10px] font-bold text-slate-500 mb-1">Tipografia</label>
+                                <select id="cellFontSelect" class="w-full px-2 py-1.5 text-[11px] bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                    <option value="standard">Estàndard (Pal)</option>
+                                    <option value="kids">Infantil (Arrodonida)</option>
+                                    <option value="school">Escolar (Manual)</option>
+                                    <option value="cursive">Lletra lligada</option>
+                                    <option value="serif">Clàssica (Serif)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="cellTextSizeSelect" id="ui-lbl-text-size" class="block text-[10px] font-bold text-slate-500 mb-1">Mida lletra</label>
+                                <select id="cellTextSizeSelect" class="w-full px-2 py-1.5 text-[11px] bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                    <option value="auto">Auto</option>
+                                    <option value="sm">Petita</option>
+                                    <option value="md">Mitjana</option>
+                                    <option value="lg">Gran</option>
+                                    <option value="xl">Molt gran</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Text & Image Frame -->
+                        <div>
+                            <span id="ui-lbl-text-frame" class="block text-[10px] font-bold text-slate-500 mb-1">Marc</span>
+                            <div class="grid grid-cols-3 gap-1">
+                                <button type="button" id="frameNoneBtn" onclick="setTextFrame('none')" class="py-1 text-[10px] rounded-md border-2 border-indigo-600 bg-indigo-50 text-indigo-700 font-bold">Cap</button>
+                                <button type="button" id="frameRoundedBtn" onclick="setTextFrame('rounded')" class="py-1 text-[10px] rounded-md border border-slate-200 bg-white text-slate-600 font-semibold">▢ Requadre</button>
+                                <button type="button" id="frameCircleBtn" onclick="setTextFrame('circle')" class="py-1 text-[10px] rounded-md border border-slate-200 bg-white text-slate-600 font-semibold">◯ Cercle</button>
+                            </div>
+                            <div id="frameTargetWrap" class="hidden mt-1.5">
+                                <span id="ui-lbl-frame-target" class="block text-[9px] font-bold text-slate-400 mb-1">Aplica el marc a:</span>
+                                <div class="grid grid-cols-3 gap-1">
+                                    <button type="button" id="frameTargetAllBtn" onclick="setFrameTarget('all')" class="py-1 text-[9px] rounded-md border-2 border-indigo-600 bg-indigo-50 text-indigo-700 font-bold">Tot junt</button>
+                                    <button type="button" id="frameTargetTextBtn" onclick="setFrameTarget('text')" class="py-1 text-[9px] rounded-md border border-slate-200 bg-white text-slate-600 font-semibold">Només text</button>
+                                    <button type="button" id="frameTargetImageBtn" onclick="setFrameTarget('image')" class="py-1 text-[9px] rounded-md border border-slate-200 bg-white text-slate-600 font-semibold">Només imatge</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Image / Pictogram -->
+                        <div class="pt-1">
+                            <div class="flex items-center justify-between mb-1">
+                                <span id="ui-lbl-cell-img" class="text-[10px] font-bold text-slate-500">Imatge / Pictograma</span>
+                                <button type="button" id="removeImgBtn" onclick="removeCellImage()" class="hidden text-[10px] font-bold text-rose-600 hover:underline">Treu imatge</button>
+                            </div>
+
+                            <label id="imageDropZone" class="flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl border border-dashed border-indigo-300 bg-indigo-50/40 hover:bg-indigo-50 text-indigo-700 text-[11px] font-semibold cursor-pointer transition">
+                                <span>🖼️</span>
+                                <span id="ui-drop-title">Puja o arrossega imatge</span>
+                                <input type="file" accept="image/*" class="hidden" onchange="handleImageUpload(event)">
+                            </label>
+
+                            <!-- Quick Emojis -->
+                            <div class="mt-1.5">
+                                <span id="ui-lbl-quick-emojis" class="block text-[9px] font-semibold text-slate-400 mb-1">Pictogrames ràpids:</span>
+                                <div class="grid grid-cols-7 gap-1">
+                                    <button type="button" onclick="applyQuickEmoji('🚩')" class="h-7 rounded bg-slate-50 hover:bg-indigo-50 border border-slate-200 text-sm flex items-center justify-center">🚩</button>
+                                    <button type="button" onclick="applyQuickEmoji('🏁')" class="h-7 rounded bg-slate-50 hover:bg-indigo-50 border border-slate-200 text-sm flex items-center justify-center">🏁</button>
+                                    <button type="button" onclick="applyQuickEmoji('⭐')" class="h-7 rounded bg-slate-50 hover:bg-indigo-50 border border-slate-200 text-sm flex items-center justify-center">⭐</button>
+                                    <button type="button" onclick="applyQuickEmoji('🏠')" class="h-7 rounded bg-slate-50 hover:bg-indigo-50 border border-slate-200 text-sm flex items-center justify-center">🏠</button>
+                                    <button type="button" onclick="applyQuickEmoji('🌳')" class="h-7 rounded bg-slate-50 hover:bg-indigo-50 border border-slate-200 text-sm flex items-center justify-center">🌳</button>
+                                    <button type="button" onclick="applyQuickEmoji('🍎')" class="h-7 rounded bg-slate-50 hover:bg-indigo-50 border border-slate-200 text-sm flex items-center justify-center">🍎</button>
+                                    <button type="button" onclick="applyQuickEmoji('🤖')" class="h-7 rounded bg-slate-50 hover:bg-indigo-50 border border-slate-200 text-sm flex items-center justify-center">🤖</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Layout Text + Image -->
+                        <div>
+                            <span id="ui-lbl-content-layout" class="block text-[10px] font-bold text-slate-500 mb-1">Disposició Text + Imatge</span>
+                            <div class="grid grid-cols-3 gap-1">
+                                <button type="button" id="layoutOverlayBtn" onclick="setContentLayout('overlay')" title="Superposat" aria-label="Superposat" class="py-1.5 px-1.5 rounded-lg border-2 border-indigo-600 bg-indigo-50 text-indigo-700 flex items-center justify-center">
+                                    <svg class="w-7 h-7" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                        <rect x="6" y="6" width="16" height="16" rx="3"/>
+                                        <line x1="3.5" y1="14" x2="24.5" y2="14" stroke-width="2.6"/>
+                                    </svg>
+                                </button>
+                                <button type="button" id="layoutImgTopBtn" onclick="setContentLayout('img-top')" title="Imatge dalt" aria-label="Imatge dalt" class="py-1.5 px-1.5 rounded-lg border border-slate-200 bg-white text-slate-600 flex items-center justify-center">
+                                    <svg class="w-7 h-7" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                        <rect x="7" y="4" width="14" height="13" rx="2.5"/>
+                                        <line x1="6" y1="22.5" x2="22" y2="22.5" stroke-width="2.6"/>
+                                    </svg>
+                                </button>
+                                <button type="button" id="layoutTextTopBtn" onclick="setContentLayout('text-top')" title="Imatge baix" aria-label="Imatge baix" class="py-1.5 px-1.5 rounded-lg border border-slate-200 bg-white text-slate-600 flex items-center justify-center">
+                                    <svg class="w-7 h-7" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                        <line x1="6" y1="5.5" x2="22" y2="5.5" stroke-width="2.6"/>
+                                        <rect x="7" y="11" width="14" height="13" rx="2.5"/>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 4. Black Contour Borders (1.0 cm real width) -->
+                    <div class="pt-2.5 border-t border-slate-100 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span id="ui-sec-colors" class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-600">🎨 Colors i fons</span>
+                            <button type="button" onclick="duplicateStyleToAll()" class="text-[10px] font-bold text-indigo-600 hover:underline">
+                                <span id="ui-btn-apply-all-txt">Aplica estil a totes</span>
+                            </button>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2">
+                            <div class="bg-slate-50 border border-slate-200 rounded-lg p-1.5">
+                                <label for="cellBgColorInput" id="ui-lbl-bg-color" class="block text-[9px] font-bold text-slate-500 mb-1">Color fons</label>
+                                <div class="flex items-center gap-1.5">
+                                    <input id="cellBgColorInput" type="color" value="#ffffff" class="w-6 h-6 rounded cursor-pointer border-0 bg-transparent">
+                                    <span id="bgColorHexLabel" class="text-[10px] font-mono text-slate-600">#ffffff</span>
+                                </div>
+                            </div>
+                            <div class="bg-slate-50 border border-slate-200 rounded-lg p-1.5">
+                                <label for="cellTextColorInput" id="ui-lbl-text-color" class="block text-[9px] font-bold text-slate-500 mb-1">Color text</label>
+                                <div class="flex items-center gap-1.5">
+                                    <input id="cellTextColorInput" type="color" value="#0f172a" class="w-6 h-6 rounded cursor-pointer border-0 bg-transparent">
+                                    <span id="textColorHexLabel" class="text-[10px] font-mono text-slate-600">#0f172a</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Quick Pastels -->
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                            <button type="button" onclick="setQuickBg('#ffffff', '#0f172a')" class="w-5 h-5 rounded-full bg-white border border-slate-300" title="Blanc"></button>
+                            <button type="button" onclick="setQuickBg('#fef08a', '#854d0e')" class="w-5 h-5 rounded-full bg-yellow-200 border border-yellow-400" title="Groc"></button>
+                            <button type="button" onclick="setQuickBg('#bbf7d0', '#166534')" class="w-5 h-5 rounded-full bg-green-200 border border-green-400" title="Verd"></button>
+                            <button type="button" onclick="setQuickBg('#bfdbfe', '#1e40af')" class="w-5 h-5 rounded-full bg-blue-200 border border-blue-400" title="Blau"></button>
+                            <button type="button" onclick="setQuickBg('#fecdd3', '#9f1239')" class="w-5 h-5 rounded-full bg-rose-200 border border-rose-400" title="Rosa"></button>
+                            <button type="button" onclick="setQuickBg('#e9d5ff', '#6b21a8')" class="w-5 h-5 rounded-full bg-purple-200 border border-purple-400" title="Lila"></button>
+                            <button type="button" onclick="setQuickBg('#fed7aa', '#9a3412')" class="w-5 h-5 rounded-full bg-orange-200 border border-orange-400" title="Taronja"></button>
+                        </div>
+                    </div>
+
+                    <!-- 3. Paths -->
+                    <div class="pt-2.5 border-t border-slate-100 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span id="ui-sec-paths" class="block text-[10px] font-extrabold uppercase tracking-wider text-indigo-600">🛣️ Camins</span>
+                            <button type="button" onclick="applyPathPreset([])" class="text-[10px] font-bold text-rose-600 hover:underline flex items-center gap-0.5">
+                                <span>✕</span> <span id="ui-path-clear">Cap</span>
+                            </button>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-1.5">
+                            <button type="button" id="pathStyle1Btn" onclick="setPathStyle('line')" class="p-1.5 rounded-lg border-2 border-indigo-600 bg-indigo-50 text-indigo-800 text-[10px] font-bold flex items-center gap-1.5 transition">
+                                <span class="w-4 h-1.5 bg-slate-900 rounded-full inline-block"></span>
+                                <span id="ui-path-style1">Estil 1</span>
+                            </button>
+                            <button type="button" id="pathStyle2Btn" onclick="setPathStyle('dirt')" class="p-1.5 rounded-lg border border-slate-200 bg-white text-slate-600 text-[10px] font-semibold flex items-center gap-1.5 transition">
+                                <span class="w-4 h-2 bg-amber-600 border border-amber-900 rounded-xs inline-block"></span>
+                                <span id="ui-path-style2">Estil 2</span>
+                            </button>
+                        </div>
+
+                        <div class="grid grid-cols-3 gap-1">
+                            <button type="button" id="pathStraightBtn" onclick="cycleStraightPath()" class="py-1.5 px-1 rounded-lg border border-slate-200 bg-white text-slate-600 text-[10px] font-bold flex flex-col items-center justify-center gap-0.5 transition">
+                                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+                                    <line x1="3" y1="12" x2="21" y2="12"/>
+                                </svg>
+                                <span id="ui-path-straight">Recta ↻</span>
+                            </button>
+                            <button type="button" id="pathCurveBtn" onclick="cycleCurvePath()" class="py-1.5 px-1 rounded-lg border border-slate-200 bg-white text-slate-600 text-[10px] font-bold flex flex-col items-center justify-center gap-0.5 transition">
+                                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+                                    <path d="M12 21 Q12 12 21 12"/>
+                                </svg>
+                                <span id="ui-path-curve">Corba ↻</span>
+                            </button>
+                            <button type="button" id="pathCrossBtn" onclick="cycleIntersectionPath()" class="py-1.5 px-1 rounded-lg border border-slate-200 bg-white text-slate-600 text-[10px] font-bold flex flex-col items-center justify-center gap-0.5 transition">
+                                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+                                    <line x1="12" y1="3" x2="12" y2="21"/>
+                                    <line x1="3" y1="12" x2="21" y2="12"/>
+                                </svg>
+                                <span id="ui-path-cross">Intersecció ↻</span>
+                            </button>
+                        </div>
+
+                        <!-- Intersection type selector (shown when an intersection is active) -->
+                        <div id="intersectionTypeWrap" class="hidden pt-1">
+                            <span id="ui-lbl-intersection-type" class="block text-[9px] font-bold text-slate-400 mb-1">Tipus d'intersecció:</span>
+                            <div class="grid grid-cols-3 gap-1">
+                                <button type="button" id="interCross4Btn" onclick="setIntersectionType('cross4')" class="py-1 px-1 rounded-md border-2 border-indigo-600 bg-indigo-50 text-indigo-700 text-[10px] font-bold flex items-center justify-center gap-1">
+                                    <span>┼</span> <span id="ui-inter-cross4">Creu (4)</span>
+                                </button>
+                                <button type="button" id="interTBtn" onclick="setIntersectionType('t')" class="py-1 px-1 rounded-md border border-slate-200 bg-white text-slate-600 text-[10px] font-semibold flex items-center justify-center gap-1">
+                                    <span>┬</span> <span id="ui-inter-t">En T ↻</span>
+                                </button>
+                                <button type="button" id="interYBtn" onclick="setIntersectionType('y')" class="py-1 px-1 rounded-md border border-slate-200 bg-white text-slate-600 text-[10px] font-semibold flex items-center justify-center gap-1">
+                                    <span>⑂</span> <span id="ui-inter-y">Corba T ↻</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 4. Black Contour Borders (1.0 cm real width, synced with adjacent cell) -->
+                    <div class="pt-2.5 border-t border-slate-100 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span id="ui-sec-borders" class="block text-[10px] font-extrabold uppercase tracking-wider text-indigo-600">⬛ Contorn negre (1 cm)</span>
+                            <button type="button" onclick="clearCellBorders()" class="text-[10px] font-bold text-rose-600 hover:underline flex items-center gap-0.5">
+                                <span>✕</span> <span id="ui-border-clear">Cap</span>
+                            </button>
+                        </div>
+
+                        <div class="grid grid-cols-4 gap-1">
+                            <button type="button" id="borderTopBtn" onclick="toggleCellBorder('top')" class="py-1.5 px-1 rounded-lg border border-slate-200 bg-white text-slate-600 text-[10px] font-bold flex flex-col items-center justify-center gap-0.5 transition">
+                                <span class="w-4 h-3 border-t-[3px] border-slate-900 bg-slate-100 inline-block rounded-[1px]"></span>
+                                <span id="ui-border-top">Dalt</span>
+                            </button>
+                            <button type="button" id="borderBottomBtn" onclick="toggleCellBorder('bottom')" class="py-1.5 px-1 rounded-lg border border-slate-200 bg-white text-slate-600 text-[10px] font-bold flex flex-col items-center justify-center gap-0.5 transition">
+                                <span class="w-4 h-3 border-b-[3px] border-slate-900 bg-slate-100 inline-block rounded-[1px]"></span>
+                                <span id="ui-border-bottom">Baix</span>
+                            </button>
+                            <button type="button" id="borderLeftBtn" onclick="toggleCellBorder('left')" class="py-1.5 px-1 rounded-lg border border-slate-200 bg-white text-slate-600 text-[10px] font-bold flex flex-col items-center justify-center gap-0.5 transition">
+                                <span class="w-4 h-3 border-l-[3px] border-slate-900 bg-slate-100 inline-block rounded-[1px]"></span>
+                                <span id="ui-border-left">Esq.</span>
+                            </button>
+                            <button type="button" id="borderRightBtn" onclick="toggleCellBorder('right')" class="py-1.5 px-1 rounded-lg border border-slate-200 bg-white text-slate-600 text-[10px] font-bold flex flex-col items-center justify-center gap-0.5 transition">
+                                <span class="w-4 h-3 border-r-[3px] border-slate-900 bg-slate-100 inline-block rounded-[1px]"></span>
+                                <span id="ui-border-right">Dreta</span>
+                            </button>
+                        </div>
+                    </div>
+                </section>
+            </aside>
+        </div>
+    </main>
+
+    <!-- Peu de pàgina institucional -->
+    <footer class="bg-white border-t border-slate-200 px-3 sm:px-6 py-1.5 flex flex-wrap items-center justify-between gap-1.5 text-[11px] sm:text-xs text-slate-600 z-20 shrink-0">
+        <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
+            <span class="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-teal-600 shrink-0"></span>
+            <span class="truncate">
+                <strong class="font-bold text-slate-900">Damià Rotger Florit</strong> <span id="ui-footer-for">per a</span>
+                <strong class="font-bold text-slate-900">CC Sant Francesc d'Assís - Ferreries</strong>
+            </span>
+            <span class="text-slate-300 hidden md:inline">|</span>
+            <span id="ui-footer-app-name" class="text-slate-500 hidden md:inline">Generador de Plantilles per a Robots Educatius</span>
+        </div>
+
+        <div class="inline-flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-0.5 rounded-full border border-slate-200 bg-slate-50 text-slate-700 font-semibold text-[10px] sm:text-[11px] shrink-0">
+            <svg class="w-3 h-3 sm:w-3.5 sm:h-3.5 text-slate-800" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/>
+                <path d="M10 9.5a2.5 2.5 0 1 0 0 5M15.5 9.5a2.5 2.5 0 1 0 0 5"/>
+            </svg>
+            <svg class="w-3 h-3 sm:w-3.5 sm:h-3.5 text-slate-800" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/>
+                <circle cx="12" cy="8" r="1.5" fill="currentColor"/>
+                <path d="M9.5 12.5h5v4h-1.5v3h-2v-3H9.5z"/>
+            </svg>
+            <svg class="w-3 h-3 sm:w-3.5 sm:h-3.5 text-slate-800" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/>
+                <path d="M14.5 9.5a2.5 2.5 0 0 0-5 0c0 2.5 5 2 5 4.5a2.5 2.5 0 0 1-5 0M12 6.5v11M5 5l14 14"/>
+            </svg>
+            <svg class="w-3 h-3 sm:w-3.5 sm:h-3.5 text-slate-800" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/>
+                <path d="M12 7a5 5 0 1 1-4.5 2.8"/>
+                <polyline points="7.5 6.5 7.5 10 11 10"/>
+            </svg>
+            <span>CC BY-NC-SA 4.0</span>
+        </div>
+    </footer>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-12 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-2 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity duration-300 z-50 whitespace-nowrap"></div>
+
+    <!-- Help Modal -->
+    <div id="helpModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-4" onclick="if(event.target === this) closeHelpModal()">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+            <div class="bg-[#4338CA] text-white px-5 py-3.5 flex items-center justify-between shrink-0">
+                <div class="flex items-center gap-2">
+                    <span class="text-lg">📘</span>
+                    <h2 id="ui-help-title" class="font-rounded-title text-lg font-extrabold">Guia completa de l'aplicació</h2>
+                </div>
+                <button type="button" onclick="closeHelpModal()" class="w-8 h-8 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center font-bold">✕</button>
+            </div>
+            <div id="ui-help-body" class="p-5 space-y-3 text-xs sm:text-sm text-slate-600 leading-relaxed overflow-y-auto">
+            </div>
+            <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex justify-end shrink-0">
+                <button type="button" id="ui-help-ok" onclick="closeHelpModal()" class="px-4 py-1.5 rounded-lg bg-[#4338CA] hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold transition">Entesos</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Confirm Clear Grid Modal -->
+    <div id="confirmClearModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-4" onclick="if(event.target === this) closeConfirmModal()">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-sm w-full overflow-hidden">
+            <div class="p-5 space-y-2">
+                <h3 id="ui-confirm-title" class="font-rounded-title text-lg font-extrabold text-slate-900">Netejar tota la graella?</h3>
+                <p id="ui-confirm-desc" class="text-xs sm:text-sm text-slate-600">S'esborrarà el contingut, els colors i els camins de totes les caselles.</p>
+            </div>
+            <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex justify-end gap-2">
+                <button type="button" id="ui-confirm-cancel" onclick="closeConfirmModal()" class="px-3.5 py-1.5 rounded-lg bg-white border border-slate-300 text-xs sm:text-sm font-semibold">Cancel·la</button>
+                <button type="button" id="ui-confirm-yes" onclick="executeClearAllGrid()" class="px-4 py-1.5 rounded-lg bg-rose-600 text-white text-xs sm:text-sm font-bold">Sí, neteja-ho</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // All tile sizes are strictly square (1:1). A4 and A3 include a 1.0 cm safe margin on each side to avoid borderless printing.
+        const FORMAT_SPECS = {
+            mtiny:  { label: 'mTiny (17,5 × 17,5 cm)', widthCm: 17.5, heightCm: 17.5 },
+            beebot: { label: 'Bee-Bot (15,0 × 15,0 cm)', widthCm: 15.0, heightCm: 15.0 },
+            a4:     { label: 'Full A4 (19,0 × 19,0 cm)', widthCm: 19.0, heightCm: 19.0 },
+            a3:     { label: 'Full A3 (27,7 × 27,7 cm)', widthCm: 27.7, heightCm: 27.7 }
+        };
+
+        const FONT_MAP = {
+            standard: { css: "'Inter', sans-serif" },
+            kids:     { css: "'Fredoka', sans-serif" },
+            school:   { css: "'Patrick Hand', cursive" },
+            cursive:  { css: "'Playwrite ES', 'Caveat', cursive" },
+            serif:    { css: "Georgia, serif" }
+        };
+
+        const state = {
+            lang: 'ca',
+            title: '',
+            format: 'mtiny',
+            rows: 3,
+            cols: 4,
+            selected: { r: 0, c: 0 },
+            activeTab: 'grid',
+            activePathStyle: 'line',
+            cells: []
+        };
+
+        let draggedCellCoords = null;
+
+        function createDefaultCell() {
+            return {
+                text: '',
+                fontFamily: 'standard',
+                textSize: 'auto',
+                textFrame: 'none',
+                frameTarget: 'all',
+                bgColor: '#ffffff',
+                textColor: '#0f172a',
+                image: null,
+                _imgObj: null,
+                contentLayout: 'overlay',
+                pathEdges: [],
+                intersectionMode: 'straight',
+                borders: { top: false, right: false, bottom: false, left: false }
+            };
+        }
+
+        // --- MULTI-LANGUAGE SUPPORT (CA, ES, EN, GL, EU) ---
+        const LANG_META = {
+            ca: {
+                code: 'CA',
+                name: 'Català',
+                flagSvg: `<svg class="w-5 h-3.5 rounded-[2px] shadow-2xs shrink-0 border border-black/15" viewBox="0 0 27 18"><rect width="27" height="18" fill="#FCDD09"/><rect y="2" width="27" height="2" fill="#DA121A"/><rect y="6" width="27" height="2" fill="#DA121A"/><rect y="10" width="27" height="2" fill="#DA121A"/><rect y="14" width="27" height="2" fill="#DA121A"/></svg>`
+            },
+            es: {
+                code: 'ES',
+                name: 'Castellano',
+                flagSvg: `<svg class="w-5 h-3.5 rounded-[2px] shadow-2xs shrink-0 border border-black/15" viewBox="0 0 27 18"><rect width="27" height="18" fill="#AA151B"/><rect y="4.5" width="27" height="9" fill="#F1BF00"/><circle cx="7.5" cy="9" r="1.6" fill="#AA151B"/></svg>`
+            },
+            en: {
+                code: 'EN',
+                name: 'English',
+                flagSvg: `<svg class="w-5 h-3.5 rounded-[2px] shadow-2xs shrink-0 border border-black/15" viewBox="0 0 60 30"><rect width="60" height="30" fill="#012169"/><path d="M0,0 L60,30 M60,0 L0,30" stroke="#FFFFFF" stroke-width="6"/><path d="M0,0 L60,30 M60,0 L0,30" stroke="#C8102E" stroke-width="3.5"/><path d="M30,0 v30 M0,15 h60" stroke="#FFFFFF" stroke-width="10"/><path d="M30,0 v30 M0,15 h60" stroke="#C8102E" stroke-width="6"/></svg>`
+            },
+            gl: {
+                code: 'GL',
+                name: 'Galego',
+                flagSvg: `<svg class="w-5 h-3.5 rounded-[2px] shadow-2xs shrink-0 border border-black/20" viewBox="0 0 27 18"><rect width="27" height="18" fill="#FFFFFF"/><polygon points="0,0 4.2,0 27,15.2 27,18 22.8,18 0,2.8" fill="#0099CC"/></svg>`
+            },
+            eu: {
+                code: 'EU',
+                name: 'Euskara',
+                flagSvg: `<svg class="w-5 h-3.5 rounded-[2px] shadow-2xs shrink-0 border border-black/15" viewBox="0 0 28 18"><rect width="28" height="18" fill="#D52B1E"/><path d="M0,0 L28,18 M28,0 L0,18" stroke="#009B48" stroke-width="3.4"/><path d="M14,0 v18 M0,9 h28" stroke="#FFFFFF" stroke-width="3.4"/></svg>`
+            }
+        };
+
+        const TRANSLATIONS = {
+            ca: {
+                pageTitle: "Generador de Plantilles per a Robots Educatius",
+                headerTitle: "Generador de Plantilles per a Robots Educatius",
+                headerBadge: "Impressió a escala real 1:1 (PDF)",
+                headerSubtitle: "• Robòtica Educativa i Pensament Computacional",
+                btnHelp: "Ajuda",
+                lblProjectTitle: "Títol del taulell",
+                projectPlaceholder: "Ex: El bosc dels animals...",
+                lblFormat: "Mida de casella / format",
+                lblDimensions: "Dimensions graella",
+                lblRows: "Files",
+                lblCols: "Columnes",
+                lblTotalSize: "Mida total:",
+                lblTotalSheets: "Fulls:",
+                lblExportSection: "Exporta el taulell",
+                btnPdfCells: "PDF 1:1 (Per caselles)",
+                btnPdfFull: "PDF Taulell complet",
+                tabGrid: "🧩 Vista General",
+                tabA4: "📄 Vista de full A4/A3 (1:1)",
+                btnClearGrid: "Neteja graella",
+                gridHelper: "Clic per editar · Arrossega per intercanviar",
+                a4Caption: "Previsualització exacta amb pestanyes d'enganxar (COLA)",
+                minimapLabel: "Mapa:",
+                editorTitle: "Editor de casella",
+                editingPrefix: "Editant:",
+                btnClearCell: "Buida casella",
+                secContent: "🔤 Contingut",
+                lblCellText: "Text o número",
+                cellTextPlaceholder: "Ex: 1, Sortida, A...",
+                lblFont: "Tipografia",
+                lblTextSize: "Mida lletra",
+                lblTextFrame: "Marc",
+                frameNone: "Cap",
+                lblFrameTarget: "Aplica el marc a:",
+                frameTargetAll: "Tot junt",
+                frameTargetText: "Només text",
+                frameTargetImage: "Només imatge",
+                lblCellImg: "Imatge / Pictograma",
+                btnRemoveImg: "Treu imatge",
+                dropTitle: "Puja o arrossega imatge",
+                lblQuickEmojis: "Pictogrames ràpids:",
+                lblContentLayout: "Disposició Text + Imatge",
+                secColors: "🎨 Colors i fons",
+                btnApplyAll: "Aplica estil a totes",
+                lblBgColor: "Color fons",
+                lblTextColor: "Color text",
+                secPaths: "🛣️ Camins",
+                pathStyle1: "Estil 1",
+                pathStyle2: "Estil 2",
+                pathStraight: "Recta ↻",
+                pathCurve: "Corba ↻",
+                pathCross: "Intersecció ↻",
+                lblIntersectionType: "Tipus d'intersecció:",
+                interCross4: "Creu (4)",
+                interT: "En T ↻",
+                interY: "Corba T ↻",
+                pathClear: "Cap",
+                secBorders: "⬛ Contorn negre (1 cm)",
+                borderTop: "Dalt",
+                borderBottom: "Baix",
+                borderLeft: "Esq.",
+                borderRight: "Dreta",
+                borderClear: "Cap",
+                footerFor: "per a",
+                helpTitle: "Guia completa de l'aplicació",
+                helpOk: "Entesos",
+                helpHtml: `
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1">
+                            <h3 class="font-bold text-slate-900 flex items-center gap-1.5"><span>📐</span> 1. Formats sempre quadrats i marges</h3>
+                            <p class="text-xs">Totes les caselles són <strong>quadrades (1:1)</strong>: <em>mTiny</em> (17,5 cm), <em>Bee-Bot</em> (15,0 cm), <em>Full A4</em> (19,0 cm) i <em>Full A3</em> (27,7 cm). Els formats A4 i A3 inclouen un <strong>marge d'1 cm</strong> per evitar la impressió a sang i un requadre interior guia. Defineix de 1×1 fins a 8×8 caselles.</p>
+                        </div>
+                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1">
+                            <h3 class="font-bold text-slate-900 flex items-center gap-1.5"><span>🔤</span> 2. Contingut, tipografia i pictogrames</h3>
+                            <p class="text-xs">Afegeix text o números escollint entre <strong>5 tipografies</strong> (incloent-hi lletra escolar i lligada) i mides automàtiques o manuals. Pots pujar o arrossegar imatges pròpies o inserir <strong>pictogrames ràpids</strong> amb un clic.</p>
+                        </div>
+                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1">
+                            <h3 class="font-bold text-slate-900 flex items-center gap-1.5"><span>🖼️</span> 3. Disposició i marcs combinats</h3>
+                            <p class="text-xs">Combina text i imatge en <strong>3 disposicions</strong> (superposat, imatge dalt o imatge baix). Aplica un <strong>requadre</strong> o un <strong>cercle perfecte</strong> i decideix si envolta <em>tot junt</em>, <em>només el text</em> o <em>només la imatge</em>.</p>
+                        </div>
+                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1">
+                            <h3 class="font-bold text-slate-900 flex items-center gap-1.5"><span>🎨</span> 4. Colors i estil global</h3>
+                            <p class="text-xs">Personalitza el color de fons i del text amb el selector lliure o la paleta pastel. Fes servir <strong>«Aplica estil a totes»</strong> per unificar colors, tipografia, disposició i marcs de tot el taulell alhora.</p>
+                        </div>
+                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1">
+                            <h3 class="font-bold text-slate-900 flex items-center gap-1.5"><span>🛣️</span> 5. Camins i seguidors de línia</h3>
+                            <p class="text-xs">Tria entre <strong>Estil 1</strong> (línia negra de 2 cm reals per a robots seguidors de línia) i <strong>Estil 2</strong> (camí dibuixat d'1/3 de la casella). Clica repetidament sobre <em>Recta ↻</em> o <em>Corba ↻</em> per girar-los, o usa <em>Intersecció</em>.</p>
+                        </div>
+                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1">
+                            <h3 class="font-bold text-slate-900 flex items-center gap-1.5"><span>🖨️</span> 6. Graella interactiva i PDF 1:1</h3>
+                            <p class="text-xs">Arrossega qualsevol casella sobre una altra per intercanviar-les. Revisa la <strong>Vista de full A4/A3 (1:1)</strong> amb minimapa i exporta el <strong>PDF 1:1 (Per caselles)</strong> amb pestanyes <em>COLA</em> o el <strong>PDF Taulell complet</strong>.</p>
+                        </div>
+                    </div>
+                `,
+                confirmTitle: "Netejar tota la graella?",
+                confirmDesc: "S'esborrarà el contingut, els colors i els camins de totes les caselles.",
+                confirmCancel: "Cancel·la",
+                confirmYes: "Sí, neteja-ho"
+            },
+            es: {
+                pageTitle: "Generador de Plantillas para Robots Educativos",
+                headerTitle: "Generador de Plantillas para Robots Educativos",
+                headerBadge: "Impresión a escala real 1:1 (PDF)",
+                headerSubtitle: "• Robótica Educativa y Pensamiento Computacional",
+                btnHelp: "Ayuda",
+                lblProjectTitle: "Título del tablero",
+                projectPlaceholder: "Ej: El bosque de los animales...",
+                lblFormat: "Tamaño de casilla / formato",
+                lblDimensions: "Dimensiones cuadrícula",
+                lblRows: "Filas",
+                lblCols: "Columnas",
+                lblTotalSize: "Tamaño total:",
+                lblTotalSheets: "Hojas:",
+                lblExportSection: "Exportar el tablero",
+                btnPdfCells: "PDF 1:1 (Por casillas)",
+                btnPdfFull: "PDF Tablero completo",
+                tabGrid: "🧩 Vista General",
+                tabA4: "📄 Vista de hoja A4/A3 (1:1)",
+                btnClearGrid: "Limpiar cuadrícula",
+                gridHelper: "Clic para editar · Arrastra para intercambiar",
+                a4Caption: "Previsualización exacta con pestañas de pegar (COLA)",
+                minimapLabel: "Mapa:",
+                editorTitle: "Editor de casilla",
+                editingPrefix: "Editando:",
+                btnClearCell: "Vaciar casilla",
+                secContent: "🔤 Contenido",
+                lblCellText: "Texto o número",
+                cellTextPlaceholder: "Ej: 1, Salida, A...",
+                lblFont: "Tipografía",
+                lblTextSize: "Tamaño letra",
+                lblTextFrame: "Marco",
+                frameNone: "Ninguno",
+                lblFrameTarget: "Aplicar marco a:",
+                frameTargetAll: "Todo junto",
+                frameTargetText: "Solo texto",
+                frameTargetImage: "Solo imagen",
+                lblCellImg: "Imagen / Pictograma",
+                btnRemoveImg: "Quitar imagen",
+                dropTitle: "Sube o arrastra imagen",
+                lblQuickEmojis: "Pictogramas rápidos:",
+                lblContentLayout: "Disposición Texto + Imagen",
+                secColors: "🎨 Colores y fondo",
+                btnApplyAll: "Aplicar estilo a todas",
+                lblBgColor: "Color fondo",
+                lblTextColor: "Color texto",
+                secPaths: "🛣️ Caminos",
+                pathStyle1: "Estilo 1",
+                pathStyle2: "Estilo 2",
+                pathStraight: "Recta ↻",
+                pathCurve: "Curva ↻",
+                pathCross: "Intersección ↻",
+                lblIntersectionType: "Tipo de intersección:",
+                interCross4: "Cruz (4)",
+                interT: "En T ↻",
+                interY: "Curva T ↻",
+                pathClear: "Ninguno",
+                secBorders: "⬛ Contorno negro (1 cm)",
+                borderTop: "Arriba",
+                borderBottom: "Abajo",
+                borderLeft: "Izq.",
+                borderRight: "Der.",
+                borderClear: "Ninguno",
+                footerFor: "para",
+                helpTitle: "Guía completa de la aplicación",
+                helpOk: "Entendido",
+                helpHtml: `
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1">
+                            <h3 class="font-bold text-slate-900 flex items-center gap-1.5"><span>📐</span> 1. Formatos siempre cuadrados y márgenes</h3>
+                            <p class="text-xs">Todas las casillas son <strong>cuadradas (1:1)</strong>: <em>mTiny</em> (17,5 cm), <em>Bee-Bot</em> (15,0 cm), <em>Hoja A4</em> (19,0 cm) y <em>Hoja A3</em> (27,7 cm). A4 y A3 incluyen un <strong>margen de 1 cm</strong> para evitar impresión a sangre y un recuadro interior guía. Configura de 1×1 a 8×8 casillas.</p>
+                        </div>
+                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1">
+                            <h3 class="font-bold text-slate-900 flex items-center gap-1.5"><span>🔤</span> 2. Contenido, tipografía y pictogramas</h3>
+                            <p class="text-xs">Añade texto o números con <strong>5 tipografías</strong> (incluida escolar y ligada) y tamaños automáticos o fijos. Sube o arrastra imágenes propias o usa los <strong>pictogramas rápidos</strong>.</p>
+                        </div>
+                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1">
+                            <h3 class="font-bold text-slate-900 flex items-center gap-1.5"><span>🖼️</span> 3. Disposición y marcos combinados</h3>
+                            <p class="text-xs">Combina texto e imagen en <strong>3 disposiciones</strong> (superpuesto, imagen arriba o imagen abajo). Aplica un <strong>recuadro</strong> o <strong>círculo perfecto</strong> alrededor de <em>todo junto</em>, <em>solo texto</em> o <em>solo imagen</em>.</p>
+                        </div>
+                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1">
+                            <h3 class="font-bold text-slate-900 flex items-center gap-1.5"><span>🎨</span> 4. Colores y estilo global</h3>
+                            <p class="text-xs">Personaliza los colores de fondo y texto libremente o con la paleta pastel. Usa <strong>«Aplicar estilo a todas»</strong> para unificar el diseño de todo el tablero en un clic.</p>
+                        </div>
+                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1">
+                            <h3 class="font-bold text-slate-900 flex items-center gap-1.5"><span>🛣️</span> 5. Caminos y siguelíneas</h3>
+                            <p class="text-xs">Elige entre <strong>Estilo 1</strong> (línea negra de 2 cm reales para robots siguelíneas) y <strong>Estilo 2</strong> (camino dibujado de 1/3 de casilla). Haz clic repetido en <em>Recta ↻</em> o <em>Curva ↻</em> para girarlos, o usa <em>Intersección</em>.</p>
+                        </div>
+                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1">
+                            <h3 class="font-bold text-slate-900 flex items-center gap-1.5"><span>🖨️</span> 6. Cuadrícula interactiva y PDF 1:1</h3>
+                            <p class="text-xs">Arrastra una casilla sobre otra para intercambiarlas. Revisa la <strong>Vista de hoja A4/A3 (1:1)</strong> con minimapa y exporta el <strong>PDF 1:1 (Por casillas)</strong> con pestañas <em>COLA</em> o el <strong>PDF Tablero completo</strong>.</p>
+                        </div>
+                    </div>
+                `,
+                confirmTitle: "¿Limpiar toda la cuadrícula?",
+                confirmDesc: "Se borrará el contenido, los colores y los caminos de todas las casillas.",
+                confirmCancel: "Cancelar",
+                confirmYes: "Sí, limpiarla"
+            },
+            en: {
+                pageTitle: "Educational Robot Mat Generator",
+                headerTitle: "Educational Robot Mat Generator",
+                headerBadge: "True 1:1 Scale Printing (PDF)",
+                headerSubtitle: "• Educational Robotics & Computational Thinking",
+                btnHelp: "Help",
+                lblProjectTitle: "Mat title",
+                projectPlaceholder: "Ex: Forest animals...",
+                lblFormat: "Tile size / format",
+                lblDimensions: "Grid dimensions",
+                lblRows: "Rows",
+                lblCols: "Columns",
+                lblTotalSize: "Total size:",
+                lblTotalSheets: "Sheets:",
+                lblExportSection: "Export mat",
+                btnPdfCells: "PDF 1:1 (By tiles)",
+                btnPdfFull: "PDF Full mat",
+                tabGrid: "🧩 Overview",
+                tabA4: "📄 A4/A3 Sheet View (1:1)",
+                btnClearGrid: "Clear grid",
+                gridHelper: "Click to edit · Drag to swap",
+                a4Caption: "Exact preview with glue tabs (COLA)",
+                minimapLabel: "Map:",
+                editorTitle: "Tile editor",
+                editingPrefix: "Editing:",
+                btnClearCell: "Clear tile",
+                secContent: "🔤 Content",
+                lblCellText: "Text or number",
+                cellTextPlaceholder: "Ex: 1, Start, A...",
+                lblFont: "Font",
+                lblTextSize: "Font size",
+                lblTextFrame: "Frame",
+                frameNone: "None",
+                lblFrameTarget: "Apply frame to:",
+                frameTargetAll: "All together",
+                frameTargetText: "Text only",
+                frameTargetImage: "Image only",
+                lblCellImg: "Image / Pictogram",
+                btnRemoveImg: "Remove image",
+                dropTitle: "Upload or drag image",
+                lblQuickEmojis: "Quick pictograms:",
+                lblContentLayout: "Text + Image Layout",
+                secColors: "🎨 Colors & background",
+                btnApplyAll: "Apply style to all",
+                lblBgColor: "Background",
+                lblTextColor: "Text color",
+                secPaths: "🛣️ Paths",
+                pathStyle1: "Style 1",
+                pathStyle2: "Style 2",
+                pathStraight: "Straight ↻",
+                pathCurve: "Curve ↻",
+                pathCross: "Crossroads ↻",
+                lblIntersectionType: "Intersection type:",
+                interCross4: "4-Way (+)",
+                interT: "T-Junction ↻",
+                interY: "Curved T ↻",
+                pathClear: "None",
+                secBorders: "⬛ Black border (1 cm)",
+                borderTop: "Top",
+                borderBottom: "Bottom",
+                borderLeft: "Left",
+                borderRight: "Right",
+                borderClear: "None",
+                footerFor: "for",
+                helpTitle: "Complete Application Guide",
+                helpOk: "Got it",
+                helpHtml: `
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1">
+                            <h3 class="font-bold text-slate-900 flex items-center gap-1.5"><span>📐</span> 1. Always-Square Formats & Safe Margins</h3>
+                            <p class="text-xs">Every tile is strictly <strong>square (1:1)</strong>: <em>mTiny</em> (17.5 cm), <em>Bee-Bot</em> (15.0 cm), <em>A4 Sheet</em> (19.0 cm), and <em>A3 Sheet</em> (27.7 cm). A4 and A3 include a <strong>1 cm safe margin</strong> to avoid borderless clipping plus an inner guide frame. Configure 1×1 up to 8×8 tiles.</p>
+                        </div>
+                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1">
+                            <h3 class="font-bold text-slate-900 flex items-center gap-1.5"><span>🔤</span> 2. Content, Fonts & Pictograms</h3>
+                            <p class="text-xs">Add text or numbers using <strong>5 font styles</strong> (including handwriting and cursive) with auto or manual sizing. Upload/drag your own images or insert <strong>quick pictograms</strong>.</p>
+                        </div>
+                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1">
+                            <h3 class="font-bold text-slate-900 flex items-center gap-1.5"><span>🖼️</span> 3. Layouts & Combined Frames</h3>
+                            <p class="text-xs">Combine text and image in <strong>3 layouts</strong> (overlay, image top, or image bottom). Wrap content in a <strong>rounded frame</strong> or a <strong>perfect circle</strong> applied to <em>all together</em>, <em>text only</em>, or <em>image only</em>.</p>
+                        </div>
+                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1">
+                            <h3 class="font-bold text-slate-900 flex items-center gap-1.5"><span>🎨</span> 4. Colors & Global Style</h3>
+                            <p class="text-xs">Customize background and text colors freely or pick from pastel presets. Click <strong>"Apply style to all"</strong> to unify styling across the entire mat at once.</p>
+                        </div>
+                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1">
+                            <h3 class="font-bold text-slate-900 flex items-center gap-1.5"><span>🛣️</span> 5. Paths & Line Followers</h3>
+                            <p class="text-xs">Switch between <strong>Style 1</strong> (true 2 cm black line for line-following robots) and <strong>Style 2</strong> (drawn road spanning 1/3 of the tile). Click <em>Straight ↻</em> or <em>Curve ↻</em> repeatedly to rotate, or add <em>Crossroads</em>.</p>
+                        </div>
+                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1">
+                            <h3 class="font-bold text-slate-900 flex items-center gap-1.5"><span>🖨️</span> 6. Interactive Grid & 1:1 PDF Export</h3>
+                            <p class="text-xs">Drag and drop any tile onto another to swap them. Inspect the <strong>A4/A3 Sheet View (1:1)</strong> with minimap and export <strong>PDF 1:1 (By tiles)</strong> with <em>COLA</em> glue tabs or the <strong>PDF Full mat</strong>.</p>
+                        </div>
+                    </div>
+                `,
+                confirmTitle: "Clear entire grid?",
+                confirmDesc: "All content, colors, and paths on every tile will be cleared.",
+                confirmCancel: "Cancel",
+                confirmYes: "Yes, clear it"
+            },
+            gl: {
+                pageTitle: "Xerador de Modelos para Robots Educativos",
+                headerTitle: "Xerador de Modelos para Robots Educativos",
+                headerBadge: "Impresión a escala real 1:1 (PDF)",
+                headerSubtitle: "• Robótica Educativa e Pensamento Computacional",
+                btnHelp: "Axuda",
+                lblProjectTitle: "Título do taboleiro",
+                projectPlaceholder: "Ex: O bosque dos animais...",
+                lblFormat: "Tamaño de casa / formato",
+                lblDimensions: "Dimensións grade",
+                lblRows: "Filas",
+                lblCols: "Columnas",
+                lblTotalSize: "Tamaño total:",
+                lblTotalSheets: "Follas:",
+                lblExportSection: "Exportar o taboleiro",
+                btnPdfCells: "PDF 1:1 (Por casas)",
+                btnPdfFull: "PDF Taboleiro completo",
+                tabGrid: "🧩 Vista Xeral",
+                tabA4: "📄 Vista de folla A4/A3 (1:1)",
+                btnClearGrid: "Limpar grade",
+                gridHelper: "Clic para editar · Arrastra para intercambiar",
+                a4Caption: "Previsualización exacta con lapelas de pegar (COLA)",
+                minimapLabel: "Mapa:",
+                editorTitle: "Editor de casa",
+                editingPrefix: "Editando:",
+                btnClearCell: "Baleirar casa",
+                secContent: "🔤 Contido",
+                lblCellText: "Texto ou número",
+                cellTextPlaceholder: "Ex: 1, Saída, A...",
+                lblFont: "Tipografía",
+                lblTextSize: "Tamaño letra",
+                lblTextFrame: "Marco",
+                frameNone: "Ningún",
+                lblFrameTarget: "Aplicar marco a:",
+                frameTargetAll: "Todo xunto",
+                frameTargetText: "Só texto",
+                frameTargetImage: "Só imaxe",
+                lblCellImg: "Imaxe / Pictograma",
+                btnRemoveImg: "Quitar imaxe",
+                dropTitle: "Sobe ou arrastra imaxe",
+                lblQuickEmojis: "Pictogramas rápidos:",
+                lblContentLayout: "Disposición Texto + Imaxe",
+                secColors: "🎨 Cores e fondo",
+                btnApplyAll: "Aplicar estilo a todas",
+                lblBgColor: "Cor fondo",
+                lblTextColor: "Cor texto",
+                secPaths: "🛣️ Camiños",
+                pathStyle1: "Estilo 1",
+                pathStyle2: "Estilo 2",
+                pathStraight: "Recta ↻",
+                pathCurve: "Curva ↻",
+                pathCross: "Intersección ↻",
+                lblIntersectionType: "Tipo de intersección:",
+                interCross4: "Cruz (4)",
+                interT: "En T ↻",
+                interY: "Curva T ↻",
+                pathClear: "Ningún",
+                secBorders: "⬛ Contorno negro (1 cm)",
+                borderTop: "Arriba",
+                borderBottom: "Abaixo",
+                borderLeft: "Esq.",
+                borderRight: "Der.",
+                borderClear: "Ningún",
+                footerFor: "para",
+                helpTitle: "Guía completa da aplicación",
+                helpOk: "Entendido",
+                helpHtml: `
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1">
+                            <h3 class="font-bold text-slate-900 flex items-center gap-1.5"><span>📐</span> 1. Formatos sempre cadrados e marxes</h3>
+                            <p class="text-xs">Todas as casas son <strong>cadradas (1:1)</strong>: <em>mTiny</em> (17,5 cm), <em>Bee-Bot</em> (15,0 cm), <em>Folla A4</em> (19,0 cm) e <em>Folla A3</em> (27,7 cm). A4 e A3 inclúen unha <strong>marxe de 1 cm</strong> para evitar a impresión a sangue e un recadro interior guía. Configura de 1×1 a 8×8 casas.</p>
+                        </div>
+                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1">
+                            <h3 class="font-bold text-slate-900 flex items-center gap-1.5"><span>🔤</span> 2. Contido, tipografía e pictogramas</h3>
+                            <p class="text-xs">Engade texto ou números con <strong>5 tipografías</strong> (incluída escolar e ligada) e tamaños automáticos ou manuais. Sobe ou arrastra imaxes propias ou usa os <strong>pictogramas rápidos</strong>.</p>
+                        </div>
+                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1">
+                            <h3 class="font-bold text-slate-900 flex items-center gap-1.5"><span>🖼️</span> 3. Disposición e marcos combinados</h3>
+                            <p class="text-xs">Combina texto e imaxe en <strong>3 disposicións</strong> (superposto, imaxe arriba ou imaxe abaixo). Aplica un <strong>recadro</strong> ou <strong>círculo perfecto</strong> arredor de <em>todo xunto</em>, <em>só texto</em> ou <em>só imaxe</em>.</p>
+                        </div>
+                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1">
+                            <h3 class="font-bold text-slate-900 flex items-center gap-1.5"><span>🎨</span> 4. Cores e estilo global</h3>
+                            <p class="text-xs">Personaliza as cores de fondo e texto libremente ou coa paleta pastel. Usa <strong>«Aplicar estilo a todas»</strong> para unificar o deseño de todo o taboleiro dunha vez.</p>
+                        </div>
+                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1">
+                            <h3 class="font-bold text-slate-900 flex items-center gap-1.5"><span>🛣️</span> 5. Camiños e seg大师liñas</h3>
+                            <p class="text-xs">Escolle entre <strong>Estilo 1</strong> (liña negra de 2 cm reais para robots segueliñas) e <strong>Estilo 2</strong> (camiño debuxado de 1/3 de casa). Fai clic repetido en <em>Recta ↻</em> ou <em>Curva ↻</em> para xiralos, ou usa <em>Intersección</em>.</p>
+                        </div>
+                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1">
+                            <h3 class="font-bold text-slate-900 flex items-center gap-1.5"><span>🖨️</span> 6. Grade interactiva e PDF 1:1</h3>
+                            <p class="text-xs">Arrastra unha casa sobre outra para intercambialas. Revisa a <strong>Vista de folla A4/A3 (1:1)</strong> con minimapa e exporta o <strong>PDF 1:1 (Por casas)</strong> con lapelas <em>COLA</em> ou o <strong>PDF Taboleiro completo</strong>.</p>
+                        </div>
+                    </div>
+                `,
+                confirmTitle: "Limpar toda a grade?",
+                confirmDesc: "Borrarase o contido, as cores e os camiños de todas as casas.",
+                confirmCancel: "Cancelar",
+                confirmYes: "Si, limpala"
+            },
+            eu: {
+                pageTitle: "Hezkuntza-robotentzako Txantiloien Sortzailea",
+                headerTitle: "Hezkuntza-robotentzako Txantiloien Sortzailea",
+                headerBadge: "1:1 eskala errealeko inprimaketa (PDF)",
+                headerSubtitle: "• Hezkuntza Robotika eta Pentsamendu Konputazionala",
+                btnHelp: "Laguntza",
+                lblProjectTitle: "Taularen izenburua",
+                projectPlaceholder: "Adib: Animalien basoa...",
+                lblFormat: "Laukiaren tamaina / formatua",
+                lblDimensions: "Saretaren neurriak",
+                lblRows: "Errenkadak",
+                lblCols: "Zutabeak",
+                lblTotalSize: "Tamaina osoa:",
+                lblTotalSheets: "Orriak:",
+                lblExportSection: "Esportatu taula",
+                btnPdfCells: "PDF 1:1 (Lauki bakoitza)",
+                btnPdfFull: "PDF Taula osoa",
+                tabGrid: "🧩 Ikuspegi Orokorra",
+                tabA4: "📄 A4/A3 Orriaren ikuspegia (1:1)",
+                btnClearGrid: "Garbitu sareta",
+                gridHelper: "Egin klik editatzeko · Arrastatu trukatzeko",
+                a4Caption: "Aurreikuspen zehatza itsasteko erlaitzekin (COLA)",
+                minimapLabel: "Mapa:",
+                editorTitle: "Laukiaren editorea",
+                editingPrefix: "Editatzen:",
+                btnClearCell: "Hustu laukia",
+                secContent: "🔤 Edukia",
+                lblCellText: "Testua edo zenbakia",
+                cellTextPlaceholder: "Adib: 1, Irteera, A...",
+                lblFont: "Tipografia",
+                lblTextSize: "Letra-tamaina",
+                lblTextFrame: "Markoa",
+                frameNone: "Bat ere ez",
+                lblFrameTarget: "Aplikatu markoa honi:",
+                frameTargetAll: "Dena batera",
+                frameTargetText: "Testuari bakarrik",
+                frameTargetImage: "Irudiari bakarrik",
+                lblCellImg: "Irudia / Piktograma",
+                btnRemoveImg: "Kendu irudia",
+                dropTitle: "Igo edo arrastatu irudia",
+                lblQuickEmojis: "Piktograma azkarrak:",
+                lblContentLayout: "Testua + Irudia antolaketa",
+                secColors: "🎨 Koloreak eta atzeko planoa",
+                btnApplyAll: "Aplikatu estiloa guztiei",
+                lblBgColor: "Atzeko kolorea",
+                lblTextColor: "Testuaren kolorea",
+                secPaths: "🛣️ Bideak",
+                pathStyle1: "1. estiloa",
+                pathStyle2: "2. estiloa",
+                pathStraight: "Zuzena ↻",
+                pathCurve: "Kurba ↻",
+                pathCross: "Bidegurutzea ↻",
+                lblIntersectionType: "Bidegurutze mota:",
+                interCross4: "Gurutzea (4)",
+                interT: "T formakoa ↻",
+                interY: "T kurbatua ↻",
+                pathClear: "Bat ere ez",
+                secBorders: "⬛ Ertz beltza (1 cm)",
+                borderTop: "Goian",
+                borderBottom: "Behean",
+                borderLeft: "Ezk.",
+                borderRight: "Esk.",
+                borderClear: "Bat ere ez",
+                footerFor: "norentzat:",
+                helpTitle: "Aplikazioaren gida osoa",
+                helpOk: "Ulertuta",
+                helpHtml: `
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1">
+                            <h3 class="font-bold text-slate-900 flex items-center gap-1.5"><span>📐</span> 1. Beti karratuak diren formatuak eta marjinak</h3>
+                            <p class="text-xs">Lauki guztiak <strong>karratuak (1:1)</strong> dira: <em>mTiny</em> (17,5 cm), <em>Bee-Bot</em> (15,0 cm), <em>A4 Orria</em> (19,0 cm) eta <em>A3 Orria</em> (27,7 cm). A4 eta A3 formatuek <strong>1 cm-ko marjina</strong> eta barneko gida-laukia dituzte. Konfiguratu 1×1etik 8×8ra.</p>
+                        </div>
+                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1">
+                            <h3 class="font-bold text-slate-900 flex items-center gap-1.5"><span>🔤</span> 2. Edukia, tipografia eta piktogramak</h3>
+                            <p class="text-xs">Gehitu testua edo zenbakiak <strong>5 tipografiarekin</strong> (eskola-letra eta lotua barne) eta tamaina automatiko edo eskuzkoekin. Igo edo arrastatu zure irudiak edo erabili <strong>piktograma azkarrak</strong>.</p>
+                        </div>
+                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1">
+                            <h3 class="font-bold text-slate-900 flex items-center gap-1.5"><span>🖼️</span> 3. Antolaketa eta marko konbinatuak</h3>
+                            <p class="text-xs">Konbinatu testua eta irudia <strong>3 antolaketatan</strong> (gainjarrita, irudia goian edo irudia behean). Aplikatu <strong>laukia</strong> edo <strong>zirkulu perfektua</strong> <em>dena batera</em>, <em>testuari bakarrik</em> edo <em>irudiari bakarrik</em>.</p>
+                        </div>
+                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1">
+                            <h3 class="font-bold text-slate-900 flex items-center gap-1.5"><span>🎨</span> 4. Koloreak eta estilo orokorra</h3>
+                            <p class="text-xs">Pertsonalizatu atzeko eta testuaren koloreak libreki edo pastel-paletarekin. Erabili <strong>«Aplikatu estiloa guztiei»</strong> taula osoaren estiloa bateratzeko.</p>
+                        </div>
+                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1">
+                            <h3 class="font-bold text-slate-900 flex items-center gap-1.5"><span>🛣️</span> 5. Bideak eta lerro-jarraitzaileak</h3>
+                            <p class="text-xs">Aukeratu <strong>1. estiloa</strong> (2 cm-ko lerro beltz erreala lerro-jarraitzaileentzat) edo <strong>2. estiloa</strong> (laukiaren 1/3eko bide marraztua). Sakatu behin eta berriz <em>Zuzena ↻</em> edo <em>Kurba ↻</em> biratzeko, edo erabili <em>Bidegurutzea</em>.</p>
+                        </div>
+                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1">
+                            <h3 class="font-bold text-slate-900 flex items-center gap-1.5"><span>🖨️</span> 6. Sareta interaktiboa eta 1:1 PDFa</h3>
+                            <p class="text-xs">Arrastatu lauki bat beste baten gainera trukatzeko. Ikusi <strong>A4/A3 Orriaren ikuspegia (1:1)</strong> minimaparekin eta esportatu <strong>PDF 1:1</strong> <em>COLA</em> erlaitzekin edo <strong>PDF Taula osoa</strong>.</p>
+                        </div>
+                    </div>
+                `,
+                confirmTitle: "Sareta osoa garbitu?",
+                confirmDesc: "Lauki guztietako edukia, koloreak eta bideak ezabatuko dira.",
+                confirmCancel: "Utzi",
+                confirmYes: "Bai, garbitu"
+            }
+        };
+
+        function renderLangSelector() {
+            const meta = LANG_META[state.lang] || LANG_META.ca;
+            const flagEl = document.getElementById('lang-current-flag');
+            const codeEl = document.getElementById('lang-current-code');
+            if (flagEl) flagEl.innerHTML = meta.flagSvg;
+            if (codeEl) codeEl.textContent = meta.code;
+
+            const menu = document.getElementById('lang-dropdown-menu');
+            if (!menu) return;
+            menu.innerHTML = Object.entries(LANG_META).map(([key, item]) => {
+                const isActive = key === state.lang;
+                return `
+                    <button type="button" onclick="setLanguage('${key}')" class="w-full px-3 py-2 text-left text-xs sm:text-sm flex items-center justify-between gap-2 transition ${isActive ? 'bg-indigo-50 text-indigo-700 font-bold' : 'text-slate-700 hover:bg-slate-50 font-medium'}">
+                        <span class="flex items-center gap-2.5">
+                            ${item.flagSvg}
+                            <span>${item.name}</span>
+                        </span>
+                        ${isActive ? '<span class="text-indigo-600 text-xs">✓</span>' : ''}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function setTextById(id, txt) {
+            const el = document.getElementById(id);
+            if (el) el.textContent = txt;
+        }
+
+        function setLanguage(lang) {
+            if (!TRANSLATIONS[lang]) return;
+            state.lang = lang;
+            document.documentElement.lang = lang;
+            const menu = document.getElementById('lang-dropdown-menu');
+            if (menu) menu.classList.add('hidden');
+            renderLangSelector();
+
+            const tr = TRANSLATIONS[lang];
+            document.title = tr.pageTitle;
+            setTextById('ui-header-title', tr.headerTitle);
+            setTextById('ui-header-badge', tr.headerBadge);
+            setTextById('ui-header-subtitle', tr.headerSubtitle);
+            setTextById('ui-btn-help', tr.btnHelp);
+
+            setTextById('ui-lbl-project-title', tr.lblProjectTitle);
+            const titleIn = document.getElementById('projectTitleInput');
+            if (titleIn) titleIn.placeholder = tr.projectPlaceholder;
+
+            setTextById('ui-lbl-format', tr.lblFormat);
+            setTextById('ui-lbl-dimensions', tr.lblDimensions);
+            setTextById('ui-lbl-rows', tr.lblRows);
+            setTextById('ui-lbl-cols', tr.lblCols);
+            setTextById('ui-lbl-total-size', tr.lblTotalSize);
+            setTextById('ui-lbl-total-sheets', tr.lblTotalSheets);
+            setTextById('ui-lbl-export-section', tr.lblExportSection);
+            setTextById('ui-btn-pdf-cells', tr.btnPdfCells);
+            setTextById('ui-btn-pdf-full', tr.btnPdfFull);
+
+            setTextById('tabGridBtn', tr.tabGrid);
+            setTextById('tabA4Btn', tr.tabA4);
+            setTextById('ui-btn-clear-grid', tr.btnClearGrid);
+            setTextById('ui-grid-helper', tr.gridHelper);
+            setTextById('ui-a4-preview-caption', tr.a4Caption);
+            setTextById('ui-minimap-label', tr.minimapLabel);
+
+            setTextById('ui-editor-title', tr.editorTitle);
+            setTextById('ui-editing-prefix', tr.editingPrefix);
+            setTextById('ui-btn-clear-cell', tr.btnClearCell);
+            setTextById('ui-sec-content', tr.secContent);
+            setTextById('ui-lbl-cell-text', tr.lblCellText);
+            const cellTxtIn = document.getElementById('cellTextInput');
+            if (cellTxtIn) cellTxtIn.placeholder = tr.cellTextPlaceholder;
+            setTextById('ui-lbl-font', tr.lblFont);
+            setTextById('ui-lbl-text-size', tr.lblTextSize);
+            setTextById('ui-lbl-text-frame', tr.lblTextFrame);
+            setTextById('frameNoneBtn', tr.frameNone);
+            setTextById('ui-lbl-frame-target', tr.lblFrameTarget);
+            setTextById('frameTargetAllBtn', tr.frameTargetAll);
+            setTextById('frameTargetTextBtn', tr.frameTargetText);
+            setTextById('frameTargetImageBtn', tr.frameTargetImage);
+            setTextById('ui-lbl-cell-img', tr.lblCellImg);
+            setTextById('removeImgBtn', tr.btnRemoveImg);
+            setTextById('ui-drop-title', tr.dropTitle);
+            setTextById('ui-lbl-quick-emojis', tr.lblQuickEmojis);
+            setTextById('ui-lbl-content-layout', tr.lblContentLayout);
+
+            setTextById('ui-sec-colors', tr.secColors);
+            setTextById('ui-btn-apply-all-txt', tr.btnApplyAll);
+            setTextById('ui-lbl-bg-color', tr.lblBgColor);
+            setTextById('ui-lbl-text-color', tr.lblTextColor);
+            setTextById('ui-sec-paths', tr.secPaths);
+            setTextById('ui-path-style1', tr.pathStyle1);
+            setTextById('ui-path-style2', tr.pathStyle2);
+            setTextById('ui-path-straight', tr.pathStraight);
+            setTextById('ui-path-curve', tr.pathCurve);
+            setTextById('ui-path-cross', tr.pathCross);
+            setTextById('ui-lbl-intersection-type', tr.lblIntersectionType);
+            setTextById('ui-inter-cross4', tr.interCross4);
+            setTextById('ui-inter-t', tr.interT);
+            setTextById('ui-inter-y', tr.interY);
+            setTextById('ui-path-clear', tr.pathClear);
+            setTextById('ui-sec-borders', tr.secBorders);
+            setTextById('ui-border-top', tr.borderTop);
+            setTextById('ui-border-bottom', tr.borderBottom);
+            setTextById('ui-border-left', tr.borderLeft);
+            setTextById('ui-border-right', tr.borderRight);
+            setTextById('ui-border-clear', tr.borderClear);
+
+            setTextById('ui-footer-for', tr.footerFor);
+            setTextById('ui-footer-app-name', tr.pageTitle);
+            setTextById('ui-help-title', tr.helpTitle);
+            setTextById('ui-help-ok', tr.helpOk);
+            const helpBody = document.getElementById('ui-help-body');
+            if (helpBody && tr.helpHtml) helpBody.innerHTML = tr.helpHtml;
+            setTextById('ui-confirm-title', tr.confirmTitle);
+            setTextById('ui-confirm-desc', tr.confirmDesc);
+            setTextById('ui-confirm-cancel', tr.confirmCancel);
+            setTextById('ui-confirm-yes', tr.confirmYes);
+        }
+
+        function toggleLangMenu(e) {
+            if (e) e.stopPropagation();
+            const menu = document.getElementById('lang-dropdown-menu');
+            if (menu) menu.classList.toggle('hidden');
+        }
+
+        document.addEventListener('click', (e) => {
+            const dd = document.getElementById('lang-dropdown');
+            const menu = document.getElementById('lang-dropdown-menu');
+            if (dd && menu && !dd.contains(e.target)) {
+                menu.classList.add('hidden');
+            }
+        });
+
+        function ensureCellsMatrix() {
+            const next = [];
+            for (let r = 0; r < state.rows; r++) {
+                const row = [];
+                for (let c = 0; c < state.cols; c++) {
+                    if (state.cells[r] && state.cells[r][c]) {
+                        row.push(state.cells[r][c]);
+                    } else {
+                        row.push(createDefaultCell());
+                    }
+                }
+                next.push(row);
+            }
+            state.cells = next;
+            if (state.selected.r >= state.rows) state.selected.r = state.rows - 1;
+            if (state.selected.c >= state.cols) state.selected.c = state.cols - 1;
+        }
+
+        function showToast(msg) {
+            const el = document.getElementById('toast');
+            if (!el) return;
+            el.textContent = msg;
+            el.classList.remove('opacity-0');
+            clearTimeout(el._timer);
+            el._timer = setTimeout(() => el.classList.add('opacity-0'), 2400);
+        }
+
+        // --- FORMAT, DIMENSIONS & SELECTION ---
+        function selectFormat(fmt) {
+            if (!FORMAT_SPECS[fmt]) return;
+            state.format = fmt;
+            ['mtiny', 'beebot', 'a4', 'a3'].forEach(key => {
+                const btn = document.getElementById(`fmt-${key}-btn`);
+                if (!btn) return;
+                if (key === fmt) {
+                    btn.className = 'w-full px-2.5 py-2 rounded-xl border-2 border-indigo-600 bg-indigo-50/70 text-indigo-900 flex items-center gap-2.5 text-left transition shadow-2xs';
+                } else {
+                    btn.className = 'w-full px-2.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 flex items-center gap-2.5 text-left transition';
+                }
+            });
+            updateDimensionSummary();
+            renderAll();
+        }
+
+        function updateDimensions(newRows, newCols) {
+            state.rows = Math.max(1, Math.min(8, parseInt(newRows, 10) || 1));
+            state.cols = Math.max(1, Math.min(8, parseInt(newCols, 10) || 1));
+            const rInput = document.getElementById('rowsInput');
+            const cInput = document.getElementById('colsInput');
+            if (rInput) rInput.value = state.rows;
+            if (cInput) cInput.value = state.cols;
+            ensureCellsMatrix();
+            updateDimensionSummary();
+            renderAll();
+        }
+
+        function updateDimensionSummary() {
+            const spec = FORMAT_SPECS[state.format];
+            const totalW = (spec.widthCm * state.cols).toFixed(1).replace('.', ',');
+            const totalH = (spec.heightCm * state.rows).toFixed(1).replace('.', ',');
+            const dimEl = document.getElementById('totalDimensionsLabel');
+            const sheetsEl = document.getElementById('totalSheetsLabel');
+            if (dimEl) dimEl.textContent = `${totalW} × ${totalH} cm`;
+            if (sheetsEl) sheetsEl.textContent = `${state.rows * state.cols} (${state.cols}×${state.rows})`;
+        }
+
+        function selectCell(r, c) {
+            state.selected = { r, c };
+            syncEditorWithSelectedCell();
+            renderGrid();
+            if (state.activeTab === 'a4') {
+                renderA4Preview();
+                renderSheetMinimap();
+            }
+        }
+
+        // --- CELL EDITOR ACTIONS ---
+        function getSelectedCell() {
+            return state.cells[state.selected.r][state.selected.c];
+        }
+
+        function syncEditorWithSelectedCell() {
+            const cell = getSelectedCell();
+            const badge = document.getElementById('selectedCellBadge');
+            if (badge) badge.textContent = `(${state.selected.r + 1}, ${state.selected.c + 1})`;
+
+            const txtEl = document.getElementById('cellTextInput');
+            if (txtEl) txtEl.value = cell.text || '';
+
+            const fontEl = document.getElementById('cellFontSelect');
+            if (fontEl) fontEl.value = cell.fontFamily || 'standard';
+
+            const sizeEl = document.getElementById('cellTextSizeSelect');
+            if (sizeEl) sizeEl.value = cell.textSize || 'auto';
+
+            setFrameBtnStyle('frameNoneBtn', cell.textFrame === 'none');
+            setFrameBtnStyle('frameRoundedBtn', cell.textFrame === 'rounded');
+            setFrameBtnStyle('frameCircleBtn', cell.textFrame === 'circle');
+
+            const hasText = Boolean(cell.text && cell.text.trim().length > 0);
+            const hasImg = Boolean(cell.image);
+            const targetWrap = document.getElementById('frameTargetWrap');
+            if (targetWrap) {
+                targetWrap.classList.toggle('hidden', !(cell.textFrame !== 'none' && hasText && hasImg));
+            }
+            const curTarget = cell.frameTarget || 'all';
+            setFrameBtnStyle('frameTargetAllBtn', curTarget === 'all');
+            setFrameBtnStyle('frameTargetTextBtn', curTarget === 'text');
+            setFrameBtnStyle('frameTargetImageBtn', curTarget === 'image');
+
+            const bgInput = document.getElementById('cellBgColorInput');
+            const bgLbl = document.getElementById('bgColorHexLabel');
+            if (bgInput) bgInput.value = cell.bgColor || '#ffffff';
+            if (bgLbl) bgLbl.textContent = (cell.bgColor || '#ffffff').toLowerCase();
+
+            const tcInput = document.getElementById('cellTextColorInput');
+            const tcLbl = document.getElementById('textColorHexLabel');
+            if (tcInput) tcInput.value = cell.textColor || '#0f172a';
+            if (tcLbl) tcLbl.textContent = (cell.textColor || '#0f172a').toLowerCase();
+
+            const rmImgBtn = document.getElementById('removeImgBtn');
+            if (rmImgBtn) rmImgBtn.classList.toggle('hidden', !cell.image);
+
+            setLayoutBtnStyle('layoutOverlayBtn', cell.contentLayout === 'overlay');
+            setLayoutBtnStyle('layoutImgTopBtn', cell.contentLayout === 'img-top');
+            setLayoutBtnStyle('layoutTextTopBtn', cell.contentLayout === 'text-top');
+
+            // Highlight active path type button
+            const edges = cell.pathEdges || [];
+            const isStraight = edges.length === 2 && isOppositeEdges(edges[0], edges[1]);
+            const isCurve = edges.length === 2 && !isOppositeEdges(edges[0], edges[1]);
+            const isCross = edges.length >= 3;
+
+            setPathBtnStyle('pathStraightBtn', isStraight);
+            setPathBtnStyle('pathCurveBtn', isCurve);
+            setPathBtnStyle('pathCrossBtn', isCross);
+
+            const interWrap = document.getElementById('intersectionTypeWrap');
+            if (interWrap) {
+                interWrap.classList.toggle('hidden', !isCross);
+            }
+            const interMode = cell.intersectionMode || 'straight';
+            setFrameBtnStyle('interCross4Btn', edges.length === 4);
+            setFrameBtnStyle('interTBtn', edges.length === 3 && interMode !== 'curved');
+            setFrameBtnStyle('interYBtn', edges.length === 3 && interMode === 'curved');
+
+            const b = cell.borders || { top: false, right: false, bottom: false, left: false };
+            setBorderBtnStyle('borderTopBtn', b.top);
+            setBorderBtnStyle('borderBottomBtn', b.bottom);
+            setBorderBtnStyle('borderLeftBtn', b.left);
+            setBorderBtnStyle('borderRightBtn', b.right);
+        }
+
+        function setFrameBtnStyle(id, active) {
+            const btn = document.getElementById(id);
+            if (!btn) return;
+            btn.className = active
+                ? 'py-1 text-[10px] rounded-md border-2 border-indigo-600 bg-indigo-50 text-indigo-700 font-bold'
+                : 'py-1 text-[10px] rounded-md border border-slate-200 bg-white text-slate-600 font-semibold';
+        }
+
+        function setLayoutBtnStyle(id, active) {
+            const btn = document.getElementById(id);
+            if (!btn) return;
+            btn.className = active
+                ? 'py-1.5 px-1.5 rounded-lg border-2 border-indigo-600 bg-indigo-50 text-indigo-700 flex items-center justify-center'
+                : 'py-1.5 px-1.5 rounded-lg border border-slate-200 bg-white text-slate-600 flex items-center justify-center';
+        }
+
+        function setPathBtnStyle(id, active) {
+            const btn = document.getElementById(id);
+            if (!btn) return;
+            btn.className = active
+                ? 'py-1.5 px-1 rounded-lg border-2 border-indigo-600 bg-indigo-50 text-indigo-800 text-[10px] font-bold flex flex-col items-center justify-center gap-0.5 transition shadow-2xs'
+                : 'py-1.5 px-1 rounded-lg border border-slate-200 bg-white text-slate-600 text-[10px] font-bold flex flex-col items-center justify-center gap-0.5 transition';
+        }
+
+        function setTextFrame(frame) {
+            getSelectedCell().textFrame = frame;
+            syncEditorWithSelectedCell();
+            renderAll();
+        }
+
+        function setBorderBtnStyle(id, active) {
+            const btn = document.getElementById(id);
+            if (!btn) return;
+            btn.className = active
+                ? 'py-1.5 px-1 rounded-lg border-2 border-indigo-600 bg-indigo-50 text-indigo-800 text-[10px] font-bold flex flex-col items-center justify-center gap-0.5 transition shadow-2xs'
+                : 'py-1.5 px-1 rounded-lg border border-slate-200 bg-white text-slate-600 text-[10px] font-bold flex flex-col items-center justify-center gap-0.5 transition';
+        }
+
+        function toggleCellBorder(side) {
+            const cell = getSelectedCell();
+            if (!cell.borders) cell.borders = { top: false, right: false, bottom: false, left: false };
+            cell.borders[side] = !cell.borders[side];
+
+            syncEditorWithSelectedCell();
+            renderAll();
+        }
+
+        function clearCellBorders() {
+            const cell = getSelectedCell();
+            cell.borders = { top: false, right: false, bottom: false, left: false };
+
+            syncEditorWithSelectedCell();
+            renderAll();
+        }
+
+        function setFrameTarget(target) {
+            getSelectedCell().frameTarget = target;
+            syncEditorWithSelectedCell();
+            renderAll();
+        }
+
+        function setContentLayout(layout) {
+            getSelectedCell().contentLayout = layout;
+            syncEditorWithSelectedCell();
+            renderAll();
+        }
+
+        function setQuickBg(bg, txt) {
+            const cell = getSelectedCell();
+            cell.bgColor = bg;
+            cell.textColor = txt;
+            syncEditorWithSelectedCell();
+            renderAll();
+        }
+
+        function setPathStyle(style) {
+            state.activePathStyle = style;
+            const b1 = document.getElementById('pathStyle1Btn');
+            const b2 = document.getElementById('pathStyle2Btn');
+            if (b1 && b2) {
+                if (style === 'line') {
+                    b1.className = 'p-1.5 rounded-lg border-2 border-indigo-600 bg-indigo-50 text-indigo-800 text-[10px] font-bold flex items-center gap-1.5 transition';
+                    b2.className = 'p-1.5 rounded-lg border border-slate-200 bg-white text-slate-600 text-[10px] font-semibold flex items-center gap-1.5 transition';
+                } else {
+                    b1.className = 'p-1.5 rounded-lg border border-slate-200 bg-white text-slate-600 text-[10px] font-semibold flex items-center gap-1.5 transition';
+                    b2.className = 'p-1.5 rounded-lg border-2 border-indigo-600 bg-indigo-50 text-indigo-800 text-[10px] font-bold flex items-center gap-1.5 transition';
+                }
+            }
+            renderAll();
+        }
+
+        function applyPathPreset(edges) {
+            const cell = getSelectedCell();
+            cell.pathEdges = [...edges];
+            if (edges.length < 3) cell.intersectionMode = 'straight';
+            syncEditorWithSelectedCell();
+            renderAll();
+        }
+
+        const T_JUNCTION_STATES = [
+            ['left', 'right', 'bottom'], // ┬
+            ['top', 'bottom', 'left'],   // ┤
+            ['left', 'right', 'top'],    // ┴
+            ['top', 'bottom', 'right']   // ├
+        ];
+
+        function cycleIntersectionPath() {
+            const cell = getSelectedCell();
+            const edges = cell.pathEdges || [];
+            if (edges.length < 3) {
+                // Default to 4-way cross
+                cell.pathEdges = ['top', 'right', 'bottom', 'left'];
+                cell.intersectionMode = 'straight';
+            } else if (edges.length === 4) {
+                // Switch to T-junction
+                cell.pathEdges = [...T_JUNCTION_STATES[0]];
+                cell.intersectionMode = 'straight';
+            } else {
+                // Rotate current 3-way T-junction or switch back to 4-way cross
+                const idx = T_JUNCTION_STATES.findIndex(t =>
+                    t.every(e => edges.includes(e))
+                );
+                if (idx >= 0 && idx < T_JUNCTION_STATES.length - 1) {
+                    cell.pathEdges = [...T_JUNCTION_STATES[idx + 1]];
+                } else {
+                    cell.pathEdges = ['top', 'right', 'bottom', 'left'];
+                    cell.intersectionMode = 'straight';
+                }
+            }
+            syncEditorWithSelectedCell();
+            renderAll();
+        }
+
+        function setIntersectionType(type) {
+            const cell = getSelectedCell();
+            const edges = cell.pathEdges || [];
+            if (type === 'cross4') {
+                cell.pathEdges = ['top', 'right', 'bottom', 'left'];
+                cell.intersectionMode = 'straight';
+            } else if (type === 't') {
+                if (edges.length === 3 && (cell.intersectionMode || 'straight') !== 'curved') {
+                    // Rotate T-junction on repeated click
+                    const idx = T_JUNCTION_STATES.findIndex(t => t.every(e => edges.includes(e)));
+                    const nextIdx = idx === -1 ? 0 : (idx + 1) % T_JUNCTION_STATES.length;
+                    cell.pathEdges = [...T_JUNCTION_STATES[nextIdx]];
+                } else if (edges.length !== 3) {
+                    cell.pathEdges = [...T_JUNCTION_STATES[0]];
+                }
+                cell.intersectionMode = 'straight';
+            } else if (type === 'y') {
+                if (edges.length === 3 && cell.intersectionMode === 'curved') {
+                    // Rotate curved T-junction on repeated click
+                    const idx = T_JUNCTION_STATES.findIndex(t => t.every(e => edges.includes(e)));
+                    const nextIdx = idx === -1 ? 0 : (idx + 1) % T_JUNCTION_STATES.length;
+                    cell.pathEdges = [...T_JUNCTION_STATES[nextIdx]];
+                } else if (edges.length !== 3) {
+                    cell.pathEdges = [...T_JUNCTION_STATES[0]];
+                }
+                cell.intersectionMode = 'curved';
+            }
+            syncEditorWithSelectedCell();
+            renderAll();
+        }
+
+        function cycleStraightPath() {
+            const cell = getSelectedCell();
+            const edges = cell.pathEdges || [];
+            const isHoriz = edges.length === 2 && edges.includes('left') && edges.includes('right');
+            cell.pathEdges = isHoriz ? ['top', 'bottom'] : ['left', 'right'];
+            syncEditorWithSelectedCell();
+            renderAll();
+        }
+
+        function cycleCurvePath() {
+            const cell = getSelectedCell();
+            const edges = cell.pathEdges || [];
+            const curveStates = [
+                ['bottom', 'right'],
+                ['bottom', 'left'],
+                ['top', 'left'],
+                ['top', 'right']
+            ];
+            const currentIdx = curveStates.findIndex(pair =>
+                edges.length === 2 && edges.includes(pair[0]) && edges.includes(pair[1])
+            );
+            const nextIdx = currentIdx === -1 ? 0 : (currentIdx + 1) % curveStates.length;
+            cell.pathEdges = [...curveStates[nextIdx]];
+            syncEditorWithSelectedCell();
+            renderAll();
+        }
+
+        function rotateCellPath(r, c) {
+            const cell = state.cells[r][c];
+            if (!cell || !cell.pathEdges || cell.pathEdges.length === 0) return;
+            const rotMap = { top: 'right', right: 'bottom', bottom: 'left', left: 'top' };
+            cell.pathEdges = cell.pathEdges.map(e => rotMap[e] || e);
+            if (state.selected.r === r && state.selected.c === c) {
+                syncEditorWithSelectedCell();
+            }
+            renderAll();
+        }
+
+        function applyQuickEmoji(emoji) {
+            const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><text x="60" y="88" font-size="82" text-anchor="middle">${emoji}</text></svg>`;
+            const dataUrl = 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+            const img = new Image();
+            img.onload = () => {
+                const cell = getSelectedCell();
+                cell.image = dataUrl;
+                cell._imgObj = img;
+                syncEditorWithSelectedCell();
+                renderAll();
+            };
+            img.src = dataUrl;
+        }
+
+        function handleImageUpload(e) {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            readImageFile(file);
+            e.target.value = '';
+        }
+
+        function readImageFile(file) {
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                const dataUrl = ev.target.result;
+                const img = new Image();
+                img.onload = () => {
+                    const cell = getSelectedCell();
+                    cell.image = dataUrl;
+                    cell._imgObj = img;
+                    syncEditorWithSelectedCell();
+                    renderAll();
+                };
+                img.src = dataUrl;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function removeCellImage() {
+            const cell = getSelectedCell();
+            cell.image = null;
+            cell._imgObj = null;
+            syncEditorWithSelectedCell();
+            renderAll();
+        }
+
+        function clearSelectedCell() {
+            state.cells[state.selected.r][state.selected.c] = createDefaultCell();
+            syncEditorWithSelectedCell();
+            renderAll();
+        }
+
+        function duplicateStyleToAll() {
+            const src = getSelectedCell();
+            for (let r = 0; r < state.rows; r++) {
+                for (let c = 0; c < state.cols; c++) {
+                    if (r === state.selected.r && c === state.selected.c) continue;
+                    const dst = state.cells[r][c];
+                    dst.bgColor = src.bgColor;
+                    dst.textColor = src.textColor;
+                    dst.fontFamily = src.fontFamily;
+                    dst.textSize = src.textSize;
+                    dst.textFrame = src.textFrame;
+                    dst.frameTarget = src.frameTarget || 'all';
+                    dst.contentLayout = src.contentLayout;
+                }
+            }
+            renderAll();
+            showToast('Estil aplicat a totes les caselles!');
+        }
+
+        // --- MODALS & TABS ---
+        function openConfirmModal() {
+            document.getElementById('confirmClearModal').classList.remove('hidden');
+        }
+        function closeConfirmModal() {
+            document.getElementById('confirmClearModal').classList.add('hidden');
+        }
+        function executeClearAllGrid() {
+            state.cells = [];
+            ensureCellsMatrix();
+            closeConfirmModal();
+            syncEditorWithSelectedCell();
+            renderAll();
+            showToast('Graella netejada');
+        }
+        function openHelpModal() {
+            document.getElementById('helpModal').classList.remove('hidden');
+        }
+        function closeHelpModal() {
+            document.getElementById('helpModal').classList.add('hidden');
+        }
+
+        function switchPreviewTab(tab) {
+            state.activeTab = tab;
+            const gridTabBtn = document.getElementById('tabGridBtn');
+            const a4TabBtn = document.getElementById('tabA4Btn');
+            const gridBox = document.getElementById('gridPreviewContainer');
+            const a4Box = document.getElementById('a4PreviewContainer');
+
+            if (tab === 'a4') {
+                if (gridTabBtn) gridTabBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition';
+                if (a4TabBtn) a4TabBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-indigo-700 shadow-xs transition';
+                if (gridBox) gridBox.classList.add('hidden');
+                if (a4Box) a4Box.classList.remove('hidden');
+                renderSheetMinimap();
+                renderA4Preview();
+            } else {
+                if (gridTabBtn) gridTabBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-indigo-700 shadow-xs transition';
+                if (a4TabBtn) a4TabBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition';
+                if (a4Box) a4Box.classList.add('hidden');
+                if (gridBox) gridBox.classList.remove('hidden');
+                renderGrid();
+            }
+        }
+
+        function isOppositeEdges(e1, e2) {
+            return (e1 === 'top' && e2 === 'bottom') ||
+                   (e1 === 'bottom' && e2 === 'top') ||
+                   (e1 === 'left' && e2 === 'right') ||
+                   (e1 === 'right' && e2 === 'left');
+        }
+
+        function getCellPathSegments(edges, w, h, intersectionMode = 'straight') {
+            if (!edges || edges.length === 0) return [];
+            const cx = w / 2;
+            const cy = h / 2;
+            const pts = {
+                top:    { x: cx, y: 0 },
+                right:  { x: w,  y: cy },
+                bottom: { x: cx, y: h },
+                left:   { x: 0,  y: cy }
+            };
+
+            const valid = edges.filter(e => Boolean(pts[e]));
+            if (valid.length === 0) return [];
+
+            // 1. Dead-end
+            if (valid.length === 1) {
+                const p = pts[valid[0]];
+                return [{ type: 'line', p1: p, p2: { x: cx, y: cy } }];
+            }
+
+            // 2. Two edges: either straight line or sinuous curve
+            if (valid.length === 2) {
+                const [e1, e2] = valid;
+                const p1 = pts[e1];
+                const p2 = pts[e2];
+                if (isOppositeEdges(e1, e2)) {
+                    return [{ type: 'line', p1, p2 }];
+                } else {
+                    return [{ type: 'quad', p1, ctrl: { x: cx, y: cy }, p2 }];
+                }
+            }
+
+            // 3. Three-edge T-junction (straight or curved branches)
+            if (valid.length === 3 && intersectionMode === 'curved') {
+                const hasTop = valid.includes('top');
+                const hasBottom = valid.includes('bottom');
+                const hasLeft = valid.includes('left');
+                const hasRight = valid.includes('right');
+                if (hasLeft && hasRight) {
+                    const branch = hasBottom ? pts.bottom : pts.top;
+                    return [
+                        { type: 'line', p1: pts.left, p2: pts.right },
+                        { type: 'quad', p1: pts.left, ctrl: { x: cx, y: cy }, p2: branch },
+                        { type: 'quad', p1: pts.right, ctrl: { x: cx, y: cy }, p2: branch }
+                    ];
+                }
+                if (hasTop && hasBottom) {
+                    const branch = hasRight ? pts.right : pts.left;
+                    return [
+                        { type: 'line', p1: pts.top, p2: pts.bottom },
+                        { type: 'quad', p1: pts.top, ctrl: { x: cx, y: cy }, p2: branch },
+                        { type: 'quad', p1: pts.bottom, ctrl: { x: cx, y: cy }, p2: branch }
+                    ];
+                }
+            }
+
+            // 4. Crossroads / multi-edge: simple horizontal and vertical lines
+            const segs = [];
+            const hasTop = valid.includes('top');
+            const hasBottom = valid.includes('bottom');
+            const hasLeft = valid.includes('left');
+            const hasRight = valid.includes('right');
+
+            if (hasTop && hasBottom) {
+                segs.push({ type: 'line', p1: pts.top, p2: pts.bottom });
+            } else if (hasTop) {
+                segs.push({ type: 'line', p1: pts.top, p2: { x: cx, y: cy } });
+            } else if (hasBottom) {
+                segs.push({ type: 'line', p1: pts.bottom, p2: { x: cx, y: cy } });
+            }
+
+            if (hasLeft && hasRight) {
+                segs.push({ type: 'line', p1: pts.left, p2: pts.right });
+            } else if (hasLeft) {
+                segs.push({ type: 'line', p1: pts.left, p2: { x: cx, y: cy } });
+            } else if (hasRight) {
+                segs.push({ type: 'line', p1: pts.right, p2: { x: cx, y: cy } });
+            }
+
+            return segs;
+        }
+
+        function segmentsToSvgPathD(segs) {
+            return segs.map(s => {
+                if (s.type === 'quad') {
+                    return `M ${s.p1.x} ${s.p1.y} Q ${s.ctrl.x} ${s.ctrl.y} ${s.p2.x} ${s.p2.y}`;
+                }
+                return `M ${s.p1.x} ${s.p1.y} L ${s.p2.x} ${s.p2.y}`;
+            }).join(' ');
+        }
+
+        function strokeSegmentsOnCanvas(ctx, segs) {
+            ctx.beginPath();
+            segs.forEach(s => {
+                ctx.moveTo(s.p1.x, s.p1.y);
+                if (s.type === 'quad') {
+                    ctx.quadraticCurveTo(s.ctrl.x, s.ctrl.y, s.p2.x, s.p2.y);
+                } else {
+                    ctx.lineTo(s.p2.x, s.p2.y);
+                }
+            });
+            ctx.stroke();
+        }
+
+        function buildCellPathSvg(edges, style, intersectionMode = 'straight') {
+            const segs = getCellPathSegments(edges, 100, 100, intersectionMode);
+            if (segs.length === 0) return '';
+            const d = segmentsToSvgPathD(segs);
+            let inner = '';
+
+            // Exact physical proportions in a 100x100 square viewBox:
+            // - Style 1 (black line): 2.0 cm real width relative to cell width
+            // - Style 2 (drawn road): exactly 1/3 (33.33%) of the cell width
+            const spec = FORMAT_SPECS[state.format] || FORMAT_SPECS.mtiny;
+            const blackLineUnits = ((2.0 / spec.widthCm) * 100).toFixed(2);
+            const roadOuterUnits = (100 / 3).toFixed(2);
+            const roadInnerUnits = ((100 / 3) * 0.78).toFixed(2);
+
+            if (style === 'dirt') {
+                inner += `<path d="${d}" fill="none" stroke="#78350f" stroke-width="${roadOuterUnits}" stroke-linecap="round" stroke-linejoin="round"/>`;
+                inner += `<path d="${d}" fill="none" stroke="#d97706" stroke-width="${roadInnerUnits}" stroke-linecap="round" stroke-linejoin="round"/>`;
+                inner += `<path d="${d}" fill="none" stroke="#fef3c7" stroke-width="3.2" stroke-dasharray="6 8" stroke-linecap="round" stroke-linejoin="round"/>`;
+            } else {
+                inner += `<path d="${d}" fill="none" stroke="#0f172a" stroke-width="${blackLineUnits}" stroke-linecap="round" stroke-linejoin="round"/>`;
+            }
+            return `<svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 100 100">${inner}</svg>`;
+        }
+
+        function drawRoundedRectPath(ctx, x, y, w, h, r) {
+            const rad = Math.min(r, w / 2, h / 2);
+            ctx.beginPath();
+            ctx.moveTo(x + rad, y);
+            ctx.arcTo(x + w, y, x + w, y + h, rad);
+            ctx.arcTo(x + w, y + h, x, y + h, rad);
+            ctx.arcTo(x, y + h, x, y, rad);
+            ctx.arcTo(x, y, x + w, y, rad);
+            ctx.closePath();
+        }
+
+        // --- RENDER INTERACTIVE MAT GRID (ALWAYS SQUARE CELLS) ---
+        function renderGrid() {
+            const container = document.getElementById('matGridContainer');
+            const previewBox = document.getElementById('gridPreviewContainer');
+            if (!container) return;
+
+            const boxWidth = previewBox && previewBox.clientWidth > 0
+                ? previewBox.clientWidth - 44
+                : Math.min(820, window.innerWidth - 80);
+            const boxHeight = previewBox && previewBox.clientHeight > 0
+                ? previewBox.clientHeight - 44
+                : Math.max(400, window.innerHeight - 230);
+
+            const gapPx = 6;
+            const availW = Math.max(160, boxWidth - (state.cols - 1) * gapPx);
+            const availH = Math.max(160, boxHeight - (state.rows - 1) * gapPx);
+
+            // Always square (1:1)
+            const maxCellByWidth = Math.floor(availW / state.cols);
+            const maxCellByHeight = Math.floor(availH / state.rows);
+            const cellW = Math.max(40, Math.min(maxCellByWidth, maxCellByHeight));
+            const cellH = cellW;
+
+            container.style.gridTemplateColumns = `repeat(${state.cols}, ${cellW}px)`;
+            container.innerHTML = '';
+
+            for (let r = 0; r < state.rows; r++) {
+                for (let c = 0; c < state.cols; c++) {
+                    const cell = state.cells[r][c];
+                    const isSelected = state.selected.r === r && state.selected.c === c;
+
+                    const div = document.createElement('div');
+                    div.style.width = `${cellW}px`;
+                    div.style.height = `${cellH}px`;
+                    div.style.backgroundColor = cell.bgColor || '#ffffff';
+                    div.draggable = true;
+                    div.className = `group relative rounded-xl overflow-hidden flex flex-col items-center justify-center cursor-pointer transition select-none ${
+                        isSelected
+                            ? 'ring-3 ring-indigo-600 border-2 border-indigo-600 shadow-md z-10'
+                            : 'border border-slate-300 hover:border-indigo-400'
+                    }`;
+
+                    div.onclick = () => selectCell(r, c);
+
+                    div.ondragstart = (e) => {
+                        draggedCellCoords = { r, c };
+                        e.dataTransfer.effectAllowed = 'move';
+                    };
+                    div.ondragover = (e) => {
+                        e.preventDefault();
+                        div.classList.add('ring-2', 'ring-amber-400');
+                    };
+                    div.ondragleave = () => {
+                        div.classList.remove('ring-2', 'ring-amber-400');
+                    };
+                    div.ondrop = (e) => {
+                        e.preventDefault();
+                        div.classList.remove('ring-2', 'ring-amber-400');
+                        if (draggedCellCoords && (draggedCellCoords.r !== r || draggedCellCoords.c !== c)) {
+                            const temp = state.cells[draggedCellCoords.r][draggedCellCoords.c];
+                            state.cells[draggedCellCoords.r][draggedCellCoords.c] = state.cells[r][c];
+                            state.cells[r][c] = temp;
+                            state.selected = { r, c };
+                            syncEditorWithSelectedCell();
+                            renderAll();
+                        }
+                        draggedCellCoords = null;
+                    };
+
+                    // Path SVG layer
+                    if (cell.pathEdges && cell.pathEdges.length > 0) {
+                        div.insertAdjacentHTML('beforeend', buildCellPathSvg(cell.pathEdges, state.activePathStyle, cell.intersectionMode || 'straight'));
+                    }
+
+                    // 1.0 cm black contour borders on selected sides
+                    const b = cell.borders;
+                    let borderPx = 0;
+                    if (b && (b.top || b.right || b.bottom || b.left)) {
+                        const spec = FORMAT_SPECS[state.format] || FORMAT_SPECS.mtiny;
+                        borderPx = Math.max(2, Math.round((1.0 / spec.widthCm) * cellW));
+                        const borderOverlay = document.createElement('div');
+                        borderOverlay.className = 'absolute inset-0 pointer-events-none z-20';
+                        if (b.top) borderOverlay.style.borderTop = `${borderPx}px solid #0f172a`;
+                        if (b.bottom) borderOverlay.style.borderBottom = `${borderPx}px solid #0f172a`;
+                        if (b.left) borderOverlay.style.borderLeft = `${borderPx}px solid #0f172a`;
+                        if (b.right) borderOverlay.style.borderRight = `${borderPx}px solid #0f172a`;
+                        div.appendChild(borderOverlay);
+                    }
+
+                    const padT = (b && b.top) ? borderPx : 0;
+                    const padB = (b && b.bottom) ? borderPx : 0;
+                    const padL = (b && b.left) ? borderPx : 0;
+                    const padR = (b && b.right) ? borderPx : 0;
+                    const innerW = Math.max(20, cellW - padL - padR);
+                    const innerH = Math.max(20, cellH - padT - padB);
+                    const innerMin = Math.min(innerW, innerH);
+
+                    const hasImg = Boolean(cell.image);
+                    const hasText = Boolean(cell.text && cell.text.trim().length > 0);
+                    const layout = cell.contentLayout || 'overlay';
+                    const frame = cell.textFrame || 'none';
+                    const target = cell.frameTarget || 'all';
+                    const effectiveTarget = (hasImg && hasText) ? target : (hasText ? 'text' : (hasImg ? 'image' : 'none'));
+
+                    const contentWrap = document.createElement('div');
+                    contentWrap.style.position = 'absolute';
+                    contentWrap.style.top = `${padT}px`;
+                    contentWrap.style.left = `${padL}px`;
+                    contentWrap.style.width = `${innerW}px`;
+                    contentWrap.style.height = `${innerH}px`;
+                    contentWrap.className = 'z-10 flex items-center justify-center p-1.5 overflow-hidden';
+                    if (hasImg && hasText && layout === 'img-top' && effectiveTarget !== 'all') {
+                        contentWrap.classList.add('flex-col', 'justify-evenly', 'py-2');
+                    } else if (hasImg && hasText && layout === 'text-top' && effectiveTarget !== 'all') {
+                        contentWrap.classList.add('flex-col-reverse', 'justify-evenly', 'py-2');
+                    }
+
+                    // Determine container when framing everything together ('all')
+                    let targetHost = contentWrap;
+                    if (frame !== 'none' && effectiveTarget === 'all') {
+                        const groupBox = document.createElement('div');
+                        groupBox.style.border = `2px solid ${cell.textColor || '#0f172a'}`;
+                        groupBox.style.backgroundColor = 'rgba(255,255,255,0.88)';
+                        if (frame === 'circle') {
+                            const side = Math.round(innerMin * 0.86);
+                            groupBox.style.width = `${side}px`;
+                            groupBox.style.height = `${side}px`;
+                            groupBox.className = 'relative rounded-full flex items-center justify-center overflow-hidden p-2 shrink-0';
+                        } else {
+                            groupBox.className = 'relative w-[88%] h-[88%] rounded-xl flex items-center justify-center overflow-hidden p-1.5';
+                        }
+                        if (hasImg && hasText && layout === 'img-top') {
+                            groupBox.classList.add('flex-col', 'justify-evenly');
+                        } else if (hasImg && hasText && layout === 'text-top') {
+                            groupBox.classList.add('flex-col-reverse', 'justify-evenly');
+                        }
+                        contentWrap.appendChild(groupBox);
+                        targetHost = groupBox;
+                    }
+
+                    if (hasImg) {
+                        const imgEl = document.createElement('img');
+                        imgEl.src = cell.image;
+                        imgEl.alt = '';
+                        const isSplit = hasText && layout !== 'overlay';
+                        const inCircleAll = frame === 'circle' && effectiveTarget === 'all';
+                        if (isSplit) {
+                            imgEl.className = inCircleAll ? 'max-w-[70%] max-h-[44%] object-contain' : 'max-w-[78%] max-h-[48%] object-contain';
+                        } else {
+                            imgEl.className = inCircleAll ? 'max-w-[74%] max-h-[74%] object-contain' : 'max-w-[80%] max-h-[80%] object-contain';
+                        }
+
+                        if (frame !== 'none' && effectiveTarget === 'image') {
+                            const imgBox = document.createElement('div');
+                            imgBox.style.border = `2px solid ${cell.textColor || '#0f172a'}`;
+                            imgBox.style.backgroundColor = 'rgba(255,255,255,0.88)';
+                            if (frame === 'circle') {
+                                const side = Math.round(innerMin * (isSplit ? 0.48 : 0.76));
+                                imgBox.style.width = `${side}px`;
+                                imgBox.style.height = `${side}px`;
+                                imgBox.className = 'rounded-full flex items-center justify-center overflow-hidden p-1.5 shrink-0';
+                            } else {
+                                imgBox.className = isSplit
+                                    ? 'w-[76%] h-[50%] rounded-xl flex items-center justify-center overflow-hidden p-1 shrink-0'
+                                    : 'w-[78%] h-[78%] rounded-xl flex items-center justify-center overflow-hidden p-1.5 shrink-0';
+                            }
+                            imgEl.className = 'max-w-full max-h-full object-contain';
+                            imgBox.appendChild(imgEl);
+                            targetHost.appendChild(imgBox);
+                        } else {
+                            targetHost.appendChild(imgEl);
+                        }
+                    }
+
+                    if (hasText) {
+                        const textSpan = document.createElement('div');
+                        const fontCfg = FONT_MAP[cell.fontFamily] || FONT_MAP.standard;
+                        textSpan.style.fontFamily = fontCfg.css;
+                        textSpan.style.color = cell.textColor || '#0f172a';
+                        textSpan.textContent = cell.text;
+
+                        const isSplit = hasImg && layout !== 'overlay';
+                        const sizeMap = {
+                            sm: Math.max(10, Math.round(innerMin * 0.14)),
+                            md: Math.max(13, Math.round(innerMin * 0.20)),
+                            lg: Math.max(16, Math.round(innerMin * 0.27)),
+                            xl: Math.max(20, Math.round(innerMin * 0.34)),
+                            auto: Math.max(11, Math.min(Math.round(innerMin * 0.23), Math.round((innerMin * 1.35) / Math.max(2, cell.text.trim().length))))
+                        };
+                        let pxSize = sizeMap[cell.textSize || 'auto'] || sizeMap.auto;
+                        const frameTextOnly = frame !== 'none' && effectiveTarget === 'text';
+
+                        if (frameTextOnly && frame === 'circle') {
+                            const maxCap = isSplit ? 0.42 : 0.82;
+                            const maxSide = Math.round(innerMin * maxCap);
+                            const charLen = Math.max(1, cell.text.trim().length);
+                            // Ensure font fits comfortably inside the circle diameter
+                            const maxFontForCircle = Math.max(10, Math.floor((maxSide * 0.78) / Math.max(1.2, charLen * 0.62)));
+                            pxSize = Math.min(pxSize, maxFontForCircle);
+                            const desiredSide = Math.max(
+                                Math.round(pxSize * 1.75),
+                                Math.round(pxSize * (0.64 * charLen + 0.65))
+                            );
+                            const clampedSide = Math.min(maxSide, desiredSide);
+
+                            textSpan.style.fontSize = `${pxSize}px`;
+                            textSpan.style.width = `${clampedSide}px`;
+                            textSpan.style.height = `${clampedSide}px`;
+                            textSpan.style.minWidth = `${clampedSide}px`;
+                            textSpan.style.minHeight = `${clampedSide}px`;
+                            textSpan.style.border = `2px solid ${cell.textColor || '#0f172a'}`;
+                            textSpan.style.backgroundColor = 'rgba(255,255,255,0.92)';
+                            textSpan.className = 'font-bold text-center leading-none rounded-full flex items-center justify-center overflow-hidden p-1 shrink-0';
+                            if (hasImg && layout === 'overlay') {
+                                textSpan.classList.add('absolute', 'shadow-sm', 'z-20');
+                            }
+                        } else {
+                            textSpan.style.fontSize = `${pxSize}px`;
+                            textSpan.className = 'font-bold text-center leading-tight break-words max-w-full px-1.5 py-0.5';
+
+                            if (hasImg && layout === 'overlay') {
+                                textSpan.classList.add('absolute', 'bg-white/85', 'rounded-lg', 'shadow-2xs');
+                            }
+                            if (frameTextOnly && frame === 'rounded') {
+                                textSpan.style.border = `2px solid ${cell.textColor || '#0f172a'}`;
+                                textSpan.classList.add('rounded-lg', 'bg-white/90');
+                            }
+                        }
+                        targetHost.appendChild(textSpan);
+                    }
+
+                    div.appendChild(contentWrap);
+
+                    // Corner coordinate badge
+                    const coordTag = document.createElement('span');
+                    coordTag.className = 'absolute top-1 left-1.5 text-[9px] font-bold text-slate-400/80 pointer-events-none z-20';
+                    coordTag.textContent = `${r + 1},${c + 1}`;
+                    div.appendChild(coordTag);
+
+                    // Hover quick rotate path button
+                    if (cell.pathEdges && cell.pathEdges.length > 0) {
+                        const rotBtn = document.createElement('button');
+                        rotBtn.type = 'button';
+                        rotBtn.title = 'Gira camí 90°';
+                        rotBtn.className = 'opacity-0 group-hover:opacity-100 absolute top-1 right-1 z-20 w-5 h-5 rounded-md bg-white/95 hover:bg-indigo-600 text-slate-700 hover:text-white border border-slate-300 text-[10px] font-bold flex items-center justify-center shadow-2xs transition';
+                        rotBtn.textContent = '↻';
+                        rotBtn.onclick = (ev) => {
+                            ev.stopPropagation();
+                            rotateCellPath(r, c);
+                        };
+                        div.appendChild(rotBtn);
+                    }
+
+                    container.appendChild(div);
+                }
+            }
+        }
+
+        // --- SHEET MINIMAP & 1:1 PREVIEW ---
+        function renderSheetMinimap() {
+            const mini = document.getElementById('sheetMinimapGrid');
+            if (!mini) return;
+            mini.style.gridTemplateColumns = `repeat(${state.cols}, 14px)`;
+            mini.innerHTML = '';
+            for (let r = 0; r < state.rows; r++) {
+                for (let c = 0; c < state.cols; c++) {
+                    const active = state.selected.r === r && state.selected.c === c;
+                    const b = document.createElement('button');
+                    b.type = 'button';
+                    b.className = `w-3.5 h-3.5 rounded-[3px] transition ${active ? 'bg-indigo-600 ring-1 ring-indigo-800' : 'bg-white border border-slate-300 hover:bg-indigo-100'}`;
+                    b.title = `(${r + 1}, ${c + 1})`;
+                    b.onclick = () => selectCell(r, c);
+                    mini.appendChild(b);
+                }
+            }
+        }
+
+        function drawCellOnCanvas(ctx, cell, x, y, w, h) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(x, y, w, h);
+            ctx.clip();
+
+            ctx.fillStyle = cell.bgColor || '#ffffff';
+            ctx.fillRect(x, y, w, h);
+
+            // Paths
+            if (cell.pathEdges && cell.pathEdges.length > 0) {
+                const segs = getCellPathSegments(cell.pathEdges, w, h, cell.intersectionMode || 'straight').map(s => {
+                    const mapped = {
+                        type: s.type,
+                        p1: { x: x + s.p1.x, y: y + s.p1.y },
+                        p2: { x: x + s.p2.x, y: y + s.p2.y }
+                    };
+                    if (s.ctrl) {
+                        mapped.ctrl = { x: x + s.ctrl.x, y: y + s.ctrl.y };
+                    }
+                    return mapped;
+                });
+
+                ctx.lineCap = 'round';
+                ctx.lineJoin = 'round';
+                const baseDim = Math.min(w, h);
+                const spec = FORMAT_SPECS[state.format] || FORMAT_SPECS.mtiny;
+                const pxPerCm = w / spec.widthCm;
+
+                if (state.activePathStyle === 'dirt') {
+                    const roadWidth = baseDim / 3;
+                    ctx.strokeStyle = '#78350f';
+                    ctx.lineWidth = roadWidth;
+                    strokeSegmentsOnCanvas(ctx, segs);
+
+                    ctx.strokeStyle = '#d97706';
+                    ctx.lineWidth = roadWidth * 0.78;
+                    strokeSegmentsOnCanvas(ctx, segs);
+
+                    ctx.save();
+                    ctx.setLineDash([baseDim * 0.06, baseDim * 0.08]);
+                    ctx.strokeStyle = '#fef3c7';
+                    ctx.lineWidth = baseDim * 0.032;
+                    strokeSegmentsOnCanvas(ctx, segs);
+                    ctx.restore();
+                } else {
+                    ctx.strokeStyle = '#0f172a';
+                    ctx.lineWidth = 2.0 * pxPerCm;
+                    strokeSegmentsOnCanvas(ctx, segs);
+                }
+            }
+
+            // 1.0 cm black contour borders on selected sides
+            const cb = cell.borders;
+            let bThick = 0;
+            if (cb && (cb.top || cb.right || cb.bottom || cb.left)) {
+                const spec = FORMAT_SPECS[state.format] || FORMAT_SPECS.mtiny;
+                bThick = (1.0 / spec.widthCm) * w;
+                ctx.save();
+                ctx.fillStyle = '#0f172a';
+                if (cb.top) ctx.fillRect(x, y, w, bThick);
+                if (cb.bottom) ctx.fillRect(x, y + h - bThick, w, bThick);
+                if (cb.left) ctx.fillRect(x, y, bThick, h);
+                if (cb.right) ctx.fillRect(x + w - bThick, y, bThick, h);
+                ctx.restore();
+            }
+
+            // Compute safe inner area inset from any active black contour borders
+            const ix = x + ((cb && cb.left) ? bThick : 0);
+            const iy = y + ((cb && cb.top) ? bThick : 0);
+            const iw = Math.max(10, w - ((cb && cb.left) ? bThick : 0) - ((cb && cb.right) ? bThick : 0));
+            const ih = Math.max(10, h - ((cb && cb.top) ? bThick : 0) - ((cb && cb.bottom) ? bThick : 0));
+            const imin = Math.min(iw, ih);
+
+            const hasImg = Boolean(cell.image && cell._imgObj);
+            const hasText = Boolean(cell.text && cell.text.trim().length > 0);
+            const layout = cell.contentLayout || 'overlay';
+            const frame = cell.textFrame || 'none';
+            const target = cell.frameTarget || 'all';
+            const effectiveTarget = (hasImg && hasText) ? target : (hasText ? 'text' : (hasImg ? 'image' : 'none'));
+            const borderW = Math.max(1.5, imin * 0.012);
+
+            // Outer frame around both image + text ('all')
+            if (frame !== 'none' && effectiveTarget === 'all') {
+                ctx.save();
+                ctx.fillStyle = 'rgba(255,255,255,0.88)';
+                ctx.strokeStyle = cell.textColor || '#0f172a';
+                ctx.lineWidth = borderW;
+                if (frame === 'circle') {
+                    const rad = imin * 0.43;
+                    ctx.beginPath();
+                    ctx.arc(ix + iw / 2, iy + ih / 2, rad, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+                } else {
+                    const pad = imin * 0.06;
+                    drawRoundedRectPath(ctx, ix + pad, iy + pad, iw - pad * 2, ih - pad * 2, imin * 0.08);
+                    ctx.fill();
+                    ctx.stroke();
+                }
+                ctx.restore();
+            }
+
+            if (hasImg) {
+                const img = cell._imgObj;
+                const isSplit = hasText && layout !== 'overlay';
+                const inCircleAll = frame === 'circle' && effectiveTarget === 'all';
+                const scaleMod = inCircleAll ? 0.82 : 1.0;
+                const maxBoxW = iw * 0.74 * scaleMod;
+                const maxBoxH = (isSplit ? ih * 0.44 : ih * 0.74) * scaleMod;
+                const ratio = Math.min(maxBoxW / (img.width || 100), maxBoxH / (img.height || 100));
+                const dw = (img.width || 100) * ratio;
+                const dh = (img.height || 100) * ratio;
+                const dx = ix + (iw - dw) / 2;
+                let dy = iy + (ih - dh) / 2;
+                if (isSplit && layout === 'img-top') dy = iy + ih * (inCircleAll ? 0.16 : 0.12);
+                if (isSplit && layout === 'text-top') dy = iy + ih * (inCircleAll ? 0.42 : 0.44);
+
+                if (frame !== 'none' && effectiveTarget === 'image') {
+                    const icx = dx + dw / 2;
+                    const icy = dy + dh / 2;
+                    ctx.save();
+                    ctx.fillStyle = 'rgba(255,255,255,0.88)';
+                    ctx.strokeStyle = cell.textColor || '#0f172a';
+                    ctx.lineWidth = borderW;
+                    if (frame === 'circle') {
+                        const rad = Math.min(imin * (isSplit ? 0.24 : 0.39), Math.max(dw, dh) * 0.56);
+                        ctx.beginPath();
+                        ctx.arc(icx, icy, rad, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.stroke();
+                    } else {
+                        const pad = imin * 0.03;
+                        drawRoundedRectPath(ctx, dx - pad, dy - pad, dw + pad * 2, dh + pad * 2, imin * 0.06);
+                        ctx.fill();
+                        ctx.stroke();
+                    }
+                    ctx.restore();
+                }
+
+                ctx.drawImage(img, dx, dy, dw, dh);
+            }
+
+            if (hasText) {
+                const fontCfg = FONT_MAP[cell.fontFamily] || FONT_MAP.standard;
+                const isSplit = hasImg && layout !== 'overlay';
+                const sizeFactor = { sm: 0.13, md: 0.19, lg: 0.26, xl: 0.33, auto: Math.min(0.23, 1.32 / Math.max(2, cell.text.trim().length)) };
+                let fontSize = Math.round(imin * (sizeFactor[cell.textSize || 'auto'] || 0.20));
+                const frameTextOnly = frame !== 'none' && effectiveTarget === 'text';
+
+                if (frameTextOnly && frame === 'circle') {
+                    const maxCap = isSplit ? 0.40 : 0.82;
+                    const maxSide = imin * maxCap;
+                    const charLen = Math.max(1, cell.text.trim().length);
+                    const maxFontForCircle = Math.max(10, Math.floor((maxSide * 0.78) / Math.max(1.2, charLen * 0.62)));
+                    fontSize = Math.min(fontSize, maxFontForCircle);
+                }
+
+                ctx.font = `700 ${fontSize}px ${fontCfg.css}`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+
+                const tx = ix + iw / 2;
+                let ty = iy + ih / 2;
+                if (hasImg && layout === 'img-top') ty = iy + ih * 0.74;
+                if (hasImg && layout === 'text-top') ty = iy + ih * 0.26;
+
+                const metrics = ctx.measureText(cell.text);
+                const padX = fontSize * 0.55;
+                const padY = fontSize * 0.35;
+                const boxW = Math.min(iw * 0.86, metrics.width + padX * 2);
+                const boxH = fontSize + padY * 2;
+
+                if (frameTextOnly && frame === 'circle') {
+                    const maxCap = isSplit ? 0.40 : 0.82;
+                    const rad = Math.min(imin * (maxCap / 2), Math.max(boxW, boxH) / 2);
+                    ctx.fillStyle = 'rgba(255,255,255,0.92)';
+                    ctx.beginPath();
+                    ctx.arc(tx, ty, rad, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.strokeStyle = cell.textColor || '#0f172a';
+                    ctx.lineWidth = borderW;
+                    ctx.stroke();
+                    ctx.fillStyle = cell.textColor || '#0f172a';
+                    ctx.fillText(cell.text, tx, ty, rad * 1.65);
+                } else {
+                    if ((frameTextOnly && frame === 'rounded') || (hasImg && layout === 'overlay' && effectiveTarget !== 'all')) {
+                        ctx.fillStyle = 'rgba(255,255,255,0.88)';
+                        drawRoundedRectPath(ctx, tx - boxW / 2, ty - boxH / 2, boxW, boxH, fontSize * 0.3);
+                        ctx.fill();
+                        if (frameTextOnly && frame === 'rounded') {
+                            ctx.strokeStyle = cell.textColor || '#0f172a';
+                            ctx.lineWidth = borderW;
+                            ctx.stroke();
+                        }
+                    }
+                    ctx.fillStyle = cell.textColor || '#0f172a';
+                    ctx.fillText(cell.text, tx, ty, iw * 0.88);
+                }
+            }
+
+            ctx.restore();
+        }
+
+        function drawSheetPreviewOnCanvas(ctx, r, c, sheetW, sheetH) {
+            const spec = FORMAT_SPECS[state.format] || FORMAT_SPECS.mtiny;
+            const pxPerCm = sheetW / (state.format === 'a3' ? 29.7 : 21.0);
+            const cellW = spec.widthCm * pxPerCm;
+            const cellH = spec.heightCm * pxPerCm;
+            const x0 = (sheetW - cellW) / 2;
+            const y0 = (sheetH - cellH) / 2;
+
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, sheetW, sheetH);
+
+            // Glue tabs (COLA) on bottom and right edges when there is a neighbor tile
+            const tabDepth = Math.min(0.85 * pxPerCm, (sheetW - cellW) * 0.42);
+            const slant = tabDepth * 0.6;
+            ctx.save();
+            ctx.fillStyle = '#f1f5f9';
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = Math.max(1, 0.03 * pxPerCm);
+            ctx.setLineDash([0.15 * pxPerCm, 0.1 * pxPerCm]);
+
+            if (c < state.cols - 1 && tabDepth > 4) {
+                ctx.beginPath();
+                ctx.moveTo(x0 + cellW, y0);
+                ctx.lineTo(x0 + cellW + tabDepth, y0 + slant);
+                ctx.lineTo(x0 + cellW + tabDepth, y0 + cellH - slant);
+                ctx.lineTo(x0 + cellW, y0 + cellH);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.save();
+                ctx.fillStyle = '#64748b';
+                ctx.font = `700 ${Math.round(tabDepth * 0.45)}px Inter, sans-serif`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.translate(x0 + cellW + tabDepth * 0.52, y0 + cellH / 2);
+                ctx.rotate(Math.PI / 2);
+                ctx.fillText('COLA', 0, 0);
+                ctx.restore();
+            }
+
+            if (r < state.rows - 1 && tabDepth > 4) {
+                ctx.beginPath();
+                ctx.moveTo(x0, y0 + cellH);
+                ctx.lineTo(x0 + slant, y0 + cellH + tabDepth);
+                ctx.lineTo(x0 + cellW - slant, y0 + cellH + tabDepth);
+                ctx.lineTo(x0 + cellW, y0 + cellH);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#64748b';
+                ctx.font = `700 ${Math.round(tabDepth * 0.45)}px Inter, sans-serif`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('COLA', x0 + cellW / 2, y0 + cellH + tabDepth * 0.52);
+            }
+            ctx.restore();
+
+            // Tile content
+            drawCellOnCanvas(ctx, state.cells[r][c], x0, y0, cellW, cellH);
+
+            // Cut border
+            ctx.save();
+            ctx.strokeStyle = '#334155';
+            ctx.lineWidth = Math.max(1.5, 0.04 * pxPerCm);
+            ctx.strokeRect(x0, y0, cellW, cellH);
+
+            // Header & footer sheet info
+            ctx.fillStyle = '#475569';
+            ctx.font = `600 ${Math.max(11, Math.round(0.32 * pxPerCm))}px Inter, sans-serif`;
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'bottom';
+            ctx.fillText(`${state.title || 'Taulell Robot'} — (${r + 1}, ${c + 1})`, x0, y0 - 0.18 * pxPerCm);
+
+            ctx.textAlign = 'right';
+            ctx.fillText(`${spec.widthCm.toFixed(1)} × ${spec.heightCm.toFixed(1)} cm (1:1)`, x0 + cellW, y0 - 0.18 * pxPerCm);
+            ctx.restore();
+        }
+
+        function renderA4Preview() {
+            const canvas = document.getElementById('a4PreviewCanvas');
+            if (!canvas) return;
+            const isA3 = state.format === 'a3';
+            const paperW = isA3 ? 29.7 : 21.0;
+            const paperH = isA3 ? 42.0 : 29.7;
+            const scale = 32;
+            canvas.width = Math.round(paperW * scale);
+            canvas.height = Math.round(paperH * scale);
+            const ctx = canvas.getContext('2d');
+            drawSheetPreviewOnCanvas(ctx, state.selected.r, state.selected.c, canvas.width, canvas.height);
+        }
+
+        function renderAll() {
+            renderGrid();
+            if (state.activeTab === 'a4') {
+                renderSheetMinimap();
+                renderA4Preview();
+            }
+        }
+
+        async function exportToPDF() {
+            if (!window.jspdf || !window.jspdf.jsPDF) {
+                showToast('Error carregant el generador PDF');
+                return;
+            }
+            const { jsPDF } = window.jspdf;
+            const isA3 = state.format === 'a3';
+            const paperFormat = isA3 ? 'a3' : 'a4';
+            const paperW = isA3 ? 29.7 : 21.0;
+            const paperH = isA3 ? 42.0 : 29.7;
+
+            const doc = new jsPDF({
+                orientation: 'portrait',
+                unit: 'cm',
+                format: paperFormat
+            });
+
+            const pxPerCm = 85;
+            const sheetCanvas = document.createElement('canvas');
+            sheetCanvas.width = Math.round(paperW * pxPerCm);
+            sheetCanvas.height = Math.round(paperH * pxPerCm);
+            const sCtx = sheetCanvas.getContext('2d');
+
+            let pageIndex = 0;
+            for (let r = 0; r < state.rows; r++) {
+                for (let c = 0; c < state.cols; c++) {
+                    if (pageIndex > 0) doc.addPage(paperFormat, 'portrait');
+                    drawSheetPreviewOnCanvas(sCtx, r, c, sheetCanvas.width, sheetCanvas.height);
+                    doc.addImage(sheetCanvas.toDataURL('image/png'), 'PNG', 0, 0, paperW, paperH);
+                    pageIndex++;
+                }
+            }
+
+            const safeName = (state.title || 'taulell_robot').toLowerCase().replace(/[^a-z0-9_-]+/gi, '_');
+            doc.save(`${safeName}_1a1.pdf`);
+            showToast('PDF 1:1 per caselles descarregat!');
+        }
+
+        async function exportSingleSheetPDF() {
+            if (!window.jspdf || !window.jspdf.jsPDF) {
+                showToast('Error carregant el generador PDF');
+                return;
+            }
+            const { jsPDF } = window.jspdf;
+            const spec = FORMAT_SPECS[state.format];
+            const totalW = spec.widthCm * state.cols + 2.0;
+            const totalH = spec.heightCm * state.rows + 2.4;
+            const orientation = totalW > totalH ? 'landscape' : 'portrait';
+
+            const doc = new jsPDF({
+                orientation,
+                unit: 'cm',
+                format: [Math.max(totalW, totalH), Math.min(totalW, totalH)]
+            });
+
+            const pxPerCm = 80;
+            const fullCanvas = document.createElement('canvas');
+            fullCanvas.width = Math.round(spec.widthCm * state.cols * pxPerCm);
+            fullCanvas.height = Math.round(spec.heightCm * state.rows * pxPerCm);
+            const fCtx = fullCanvas.getContext('2d');
+
+            for (let r = 0; r < state.rows; r++) {
+                for (let c = 0; c < state.cols; c++) {
+                    const cw = spec.widthCm * pxPerCm;
+                    const ch = spec.heightCm * pxPerCm;
+                    drawCellOnCanvas(fCtx, state.cells[r][c], c * cw, r * ch, cw, ch);
+                    fCtx.strokeStyle = '#94a3b8';
+                    fCtx.lineWidth = 2;
+                    fCtx.strokeRect(c * cw, r * ch, cw, ch);
+                }
+            }
+
+            doc.addImage(fullCanvas.toDataURL('image/png'), 'PNG', 1.0, 1.4, spec.widthCm * state.cols, spec.heightCm * state.rows);
+            doc.setDrawColor(15, 23, 42);
+            doc.setLineWidth(0.05);
+            doc.rect(1.0, 1.4, spec.widthCm * state.cols, spec.heightCm * state.rows);
+
+            doc.setFontSize(11);
+            doc.setTextColor(15, 23, 42);
+            doc.text(`${state.title || 'Taulell Robot'} (${(spec.widthCm * state.cols).toFixed(1)}×${(spec.heightCm * state.rows).toFixed(1)} cm)`, 1.0, 1.0);
+
+            const safeName = (state.title || 'taulell_robot').toLowerCase().replace(/[^a-z0-9_-]+/gi, '_');
+            doc.save(`${safeName}_complet.pdf`);
+            showToast('PDF del taulell complet descarregat!');
+        }
+
+        // --- INITIALIZATION & LIVE INPUT LISTENERS ---
+        function initApp() {
+            ensureCellsMatrix();
+
+            const titleInput = document.getElementById('projectTitleInput');
+            if (titleInput) {
+                titleInput.addEventListener('input', (e) => {
+                    state.title = e.target.value;
+                });
+            }
+
+            const textInput = document.getElementById('cellTextInput');
+            if (textInput) {
+                textInput.addEventListener('input', (e) => {
+                    getSelectedCell().text = e.target.value;
+                    syncEditorWithSelectedCell();
+                    renderAll();
+                });
+            }
+
+            const fontSelect = document.getElementById('cellFontSelect');
+            if (fontSelect) {
+                fontSelect.addEventListener('change', (e) => {
+                    getSelectedCell().fontFamily = e.target.value;
+                    renderAll();
+                });
+            }
+
+            const textSizeSelect = document.getElementById('cellTextSizeSelect');
+            if (textSizeSelect) {
+                textSizeSelect.addEventListener('change', (e) => {
+                    getSelectedCell().textSize = e.target.value;
+                    renderAll();
+                });
+            }
+
+            const bgInput = document.getElementById('cellBgColorInput');
+            if (bgInput) {
+                bgInput.addEventListener('input', (e) => {
+                    getSelectedCell().bgColor = e.target.value;
+                    const lbl = document.getElementById('bgColorHexLabel');
+                    if (lbl) lbl.textContent = e.target.value.toLowerCase();
+                    renderAll();
+                });
+            }
+
+            const tcInput = document.getElementById('cellTextColorInput');
+            if (tcInput) {
+                tcInput.addEventListener('input', (e) => {
+                    getSelectedCell().textColor = e.target.value;
+                    const lbl = document.getElementById('textColorHexLabel');
+                    if (lbl) lbl.textContent = e.target.value.toLowerCase();
+                    renderAll();
+                });
+            }
+
+            const dropZone = document.getElementById('imageDropZone');
+            if (dropZone) {
+                dropZone.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    dropZone.classList.add('bg-indigo-100');
+                });
+                dropZone.addEventListener('dragleave', () => {
+                    dropZone.classList.remove('bg-indigo-100');
+                });
+                dropZone.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    dropZone.classList.remove('bg-indigo-100');
+                    const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+                    if (file && file.type.startsWith('image/')) {
+                        readImageFile(file);
+                    }
+                });
+            }
+
+            window.addEventListener('resize', renderAll);
+
+            setLanguage('ca');
+            selectFormat('mtiny');
+            syncEditorWithSelectedCell();
+            renderAll();
+        }
+
+        Object.assign(window, {
+            selectFormat,
+            updateDimensions,
+            selectCell,
+            setTextFrame,
+            setFrameTarget,
+            setContentLayout,
+            setQuickBg,
+            setPathStyle,
+            applyPathPreset,
+            cycleStraightPath,
+            cycleCurvePath,
+            cycleIntersectionPath,
+            setIntersectionType,
+            rotateCellPath,
+            toggleCellBorder,
+            clearCellBorders,
+            applyQuickEmoji,
+            handleImageUpload,
+            removeCellImage,
+            clearSelectedCell,
+            duplicateStyleToAll,
+            openConfirmModal,
+            closeConfirmModal,
+            executeClearAllGrid,
+            openHelpModal,
+            closeHelpModal,
+            switchPreviewTab,
+            exportToPDF,
+            exportSingleSheetPDF,
+            setLanguage,
+            toggleLangMenu
+        });
+
+        window.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
