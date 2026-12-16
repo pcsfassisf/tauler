@@ -1962,6 +1962,7 @@
                     const frame = cell.textFrame || 'none';
                     const target = cell.frameTarget || 'all';
                     const effectiveTarget = (hasImg && hasText) ? target : (hasText ? 'text' : (hasImg ? 'image' : 'none'));
+                    const hasGroupBox = frame !== 'none' && effectiveTarget === 'all';
 
                     const contentWrap = document.createElement('div');
                     contentWrap.style.position = 'absolute';
@@ -1970,15 +1971,15 @@
                     contentWrap.style.width = `${innerW}px`;
                     contentWrap.style.height = `${innerH}px`;
                     contentWrap.className = 'z-10 flex items-center justify-center p-1.5 overflow-hidden';
-                    if (hasImg && hasText && layout === 'img-top' && effectiveTarget !== 'all') {
+                    if (hasImg && hasText && layout === 'img-top' && !hasGroupBox) {
                         contentWrap.classList.add('flex-col', 'justify-evenly', 'py-2');
-                    } else if (hasImg && hasText && layout === 'text-top' && effectiveTarget !== 'all') {
+                    } else if (hasImg && hasText && layout === 'text-top' && !hasGroupBox) {
                         contentWrap.classList.add('flex-col-reverse', 'justify-evenly', 'py-2');
                     }
 
                     // Determine container when framing everything together ('all')
                     let targetHost = contentWrap;
-                    if (frame !== 'none' && effectiveTarget === 'all') {
+                    if (hasGroupBox) {
                         const groupBox = document.createElement('div');
                         groupBox.style.border = `2px solid ${cell.textColor || '#0f172a'}`;
                         groupBox.style.backgroundColor = 'rgba(255,255,255,0.88)';
