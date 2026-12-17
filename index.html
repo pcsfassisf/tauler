@@ -121,6 +121,17 @@
                                 </div>
                             </button>
                         </div>
+
+                        <!-- Transparent Pocket Reduction (-2 cm / -4 cm) -->
+                        <div class="mt-2 pt-2 border-t border-slate-100">
+                            <span id="ui-lbl-pocket-mode" class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-1.5">Butxaca transparent</span>
+                            <div class="grid grid-cols-3 gap-1">
+                                <button type="button" id="pocket-0-btn" onclick="setPocketReduction(0)" class="py-1.5 px-1 rounded-lg border-2 border-indigo-600 bg-indigo-50 text-indigo-700 text-[10px] font-bold transition">Cap</button>
+                                <button type="button" id="pocket-2-btn" onclick="setPocketReduction(2)" class="py-1.5 px-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 text-[10px] font-semibold transition">-2 cm</button>
+                                <button type="button" id="pocket-4-btn" onclick="setPocketReduction(4)" class="py-1.5 px-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 text-[10px] font-semibold transition">-4 cm</button>
+                            </div>
+                            <p id="ui-pocket-hint" class="hidden mt-1 text-[9.5px] text-indigo-700 bg-indigo-50/70 border border-indigo-100 rounded-md px-1.5 py-1 leading-tight">Sense pestanyes COLA (per a fundes individuals).</p>
+                        </div>
                     </div>
 
                     <!-- Grid Rows & Columns -->
@@ -178,7 +189,10 @@
                     <div class="border-b border-slate-200 px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 bg-slate-50/70 shrink-0">
                         <div class="flex items-center gap-1 bg-slate-200/70 p-1 rounded-xl">
                             <button type="button" id="tabGridBtn" onclick="switchPreviewTab('grid')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-indigo-700 shadow-xs transition">
-                                🧩 Vista General
+                                🧩 Edició
+                            </button>
+                            <button type="button" id="tabOverviewBtn" onclick="switchPreviewTab('overview')" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">
+                                🗺️ Vista general
                             </button>
                             <button type="button" id="tabA4Btn" onclick="switchPreviewTab('a4')" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">
                                 📄 Vista de full A4/A3 (1:1)
@@ -187,7 +201,7 @@
 
                         <div class="flex items-center gap-2">
                             <span id="ui-grid-helper" class="hidden xl:inline text-[11px] text-slate-500">Clic per editar · Arrossega per intercanviar</span>
-                            <button type="button" onclick="openConfirmModal()" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition flex items-center gap-1">
+                            <button type="button" id="clearGridBtn" onclick="openConfirmModal()" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition flex items-center gap-1">
                                 <span>🗑️</span> <span id="ui-btn-clear-grid">Neteja graella</span>
                             </button>
                         </div>
@@ -198,10 +212,21 @@
                         <div id="matGridContainer" class="grid gap-1.5 bg-slate-300/70 p-2 rounded-2xl shadow-inner border border-slate-300"></div>
                     </div>
 
+                    <!-- Full Mat Overview View -->
+                    <div id="overviewPreviewContainer" class="hidden flex-1 min-h-0 bg-checkerboard p-3 sm:p-5 flex flex-col items-center justify-center gap-3 overflow-auto">
+                        <div class="text-center">
+                            <h3 id="ui-overview-title" class="font-rounded-title text-base sm:text-lg font-extrabold text-slate-800">Vista general</h3>
+                            <p id="ui-overview-subtitle" class="text-[11px] text-slate-500">Planell complet unit</p>
+                        </div>
+                        <div class="flex-1 min-h-0 w-full flex items-center justify-center">
+                            <canvas id="overviewCanvas" class="max-h-full max-w-full bg-white shadow-xl border-2 border-slate-800 rounded-sm"></canvas>
+                        </div>
+                    </div>
+
                     <!-- 1:1 Sheet View -->
                     <div id="a4PreviewContainer" class="hidden flex-1 min-h-0 bg-checkerboard p-3 sm:p-4 flex flex-col items-center justify-between gap-2 overflow-auto">
                         <div class="flex items-center justify-between w-full max-w-2xl px-2">
-                            <span id="ui-a4-preview-caption" class="text-xs font-semibold text-slate-600">Previsualització exacta amb pestanyes d'enganxar (COLA)</span>
+                            <span id="ui-a4-preview-caption" class="text-xs font-semibold text-slate-600">Vista prèvia amb pestanyes per enganxar</span>
                             <div class="flex items-center gap-2">
                                 <span id="ui-minimap-label" class="text-xs font-bold text-slate-500">Mapa:</span>
                                 <div id="sheetMinimapGrid" class="grid gap-1 bg-slate-200 p-1 rounded-lg"></div>
@@ -215,33 +240,33 @@
             </div>
 
             <!-- RIGHT COLUMN: Cell Editor -->
-            <aside class="lg:col-span-3 lg:h-full lg:overflow-y-auto space-y-2.5 pl-0.5">
-                <section class="bg-white rounded-2xl border border-slate-200 p-3 shadow-sm space-y-3">
+            <aside id="cellEditorAside" class="lg:col-span-3 lg:h-full lg:overflow-y-auto space-y-2 pl-0.5 transition-opacity">
+                <section id="cellEditorSection" class="bg-white rounded-2xl border border-slate-200 p-2.5 shadow-sm space-y-2">
                     <!-- Selected Cell Header -->
-                    <div class="flex items-center justify-between pb-2 border-b border-slate-100">
+                    <div class="flex items-center justify-between pb-1.5 border-b border-slate-100">
                         <div>
-                            <h2 id="ui-editor-title" class="font-rounded-title text-sm font-extrabold text-slate-800">Editor de casella</h2>
-                            <p class="text-[11px] text-slate-500"><span id="ui-editing-prefix">Editant:</span> <strong id="selectedCellBadge" class="text-indigo-600">(1, 1)</strong></p>
+                            <h2 id="ui-editor-title" class="font-rounded-title text-xs sm:text-sm font-extrabold text-slate-800 leading-tight">Editor de casella</h2>
+                            <p class="text-[10px] text-slate-500"><span id="ui-editing-prefix">Editant:</span> <strong id="selectedCellBadge" class="text-indigo-600">(1, 1)</strong></p>
                         </div>
-                        <button type="button" onclick="clearSelectedCell()" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-rose-50 text-slate-600 hover:text-rose-700 border border-slate-200 text-[11px] font-semibold transition">
+                        <button type="button" onclick="clearSelectedCell()" class="px-2 py-0.5 rounded-lg bg-slate-100 hover:bg-rose-50 text-slate-600 hover:text-rose-700 border border-slate-200 text-[10px] font-semibold transition">
                             🧹 <span id="ui-btn-clear-cell">Buida casella</span>
                         </button>
                     </div>
 
                     <!-- 1. Content: Text & Font -->
-                    <div class="space-y-2">
-                        <span id="ui-sec-content" class="block text-[10px] font-extrabold uppercase tracking-wider text-indigo-600">🔤 Contingut</span>
+                    <div class="space-y-1.5">
+                        <span id="ui-sec-content" class="block text-[9px] font-extrabold uppercase tracking-wider text-indigo-600">🔤 Contingut</span>
 
                         <div>
-                            <label for="cellTextInput" id="ui-lbl-cell-text" class="block text-[10px] font-bold text-slate-500 mb-1">Text o número</label>
+                            <label for="cellTextInput" id="ui-lbl-cell-text" class="block text-[9px] font-bold text-slate-500 mb-0.5">Text o número</label>
                             <input id="cellTextInput" type="text" placeholder="Ex: 1, Sortida, A..."
-                                class="w-full px-2.5 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white">
+                                class="w-full px-2 py-1 text-[11px] bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white">
                         </div>
 
-                        <div class="grid grid-cols-2 gap-1.5">
+                        <div class="grid grid-cols-2 gap-1">
                             <div>
-                                <label for="cellFontSelect" id="ui-lbl-font" class="block text-[10px] font-bold text-slate-500 mb-1">Tipografia</label>
-                                <select id="cellFontSelect" class="w-full px-2 py-1.5 text-[11px] bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                <label for="cellFontSelect" id="ui-lbl-font" class="block text-[9px] font-bold text-slate-500 mb-0.5">Tipografia</label>
+                                <select id="cellFontSelect" class="w-full px-1.5 py-1 text-[10px] bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
                                     <option value="standard">Estàndard (Pal)</option>
                                     <option value="kids">Infantil (Arrodonida)</option>
                                     <option value="school">Escolar (Manual)</option>
@@ -250,8 +275,8 @@
                                 </select>
                             </div>
                             <div>
-                                <label for="cellTextSizeSelect" id="ui-lbl-text-size" class="block text-[10px] font-bold text-slate-500 mb-1">Mida lletra</label>
-                                <select id="cellTextSizeSelect" class="w-full px-2 py-1.5 text-[11px] bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                <label for="cellTextSizeSelect" id="ui-lbl-text-size" class="block text-[9px] font-bold text-slate-500 mb-0.5">Mida lletra</label>
+                                <select id="cellTextSizeSelect" class="w-full px-1.5 py-1 text-[10px] bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
                                     <option value="auto">Auto</option>
                                     <option value="sm">Petita</option>
                                     <option value="md">Mitjana</option>
@@ -263,68 +288,68 @@
 
                         <!-- Text & Image Frame -->
                         <div>
-                            <span id="ui-lbl-text-frame" class="block text-[10px] font-bold text-slate-500 mb-1">Marc</span>
+                            <span id="ui-lbl-text-frame" class="block text-[9px] font-bold text-slate-500 mb-0.5">Marc</span>
                             <div class="grid grid-cols-3 gap-1">
-                                <button type="button" id="frameNoneBtn" onclick="setTextFrame('none')" class="py-1 text-[10px] rounded-md border-2 border-indigo-600 bg-indigo-50 text-indigo-700 font-bold">Cap</button>
-                                <button type="button" id="frameRoundedBtn" onclick="setTextFrame('rounded')" class="py-1 text-[10px] rounded-md border border-slate-200 bg-white text-slate-600 font-semibold">▢ Requadre</button>
-                                <button type="button" id="frameCircleBtn" onclick="setTextFrame('circle')" class="py-1 text-[10px] rounded-md border border-slate-200 bg-white text-slate-600 font-semibold">◯ Cercle</button>
+                                <button type="button" id="frameNoneBtn" onclick="setTextFrame('none')" class="py-0.5 text-[10px] rounded-md border-2 border-indigo-600 bg-indigo-50 text-indigo-700 font-bold">Cap</button>
+                                <button type="button" id="frameRoundedBtn" onclick="setTextFrame('rounded')" class="py-0.5 text-[10px] rounded-md border border-slate-200 bg-white text-slate-600 font-semibold">▢ Requadre</button>
+                                <button type="button" id="frameCircleBtn" onclick="setTextFrame('circle')" class="py-0.5 text-[10px] rounded-md border border-slate-200 bg-white text-slate-600 font-semibold">◯ Cercle</button>
                             </div>
-                            <div id="frameTargetWrap" class="hidden mt-1.5">
-                                <span id="ui-lbl-frame-target" class="block text-[9px] font-bold text-slate-400 mb-1">Aplica el marc a:</span>
+                            <div id="frameTargetWrap" class="hidden mt-1">
+                                <span id="ui-lbl-frame-target" class="block text-[9px] font-bold text-slate-400 mb-0.5">Aplica el marc a:</span>
                                 <div class="grid grid-cols-3 gap-1">
-                                    <button type="button" id="frameTargetAllBtn" onclick="setFrameTarget('all')" class="py-1 text-[9px] rounded-md border-2 border-indigo-600 bg-indigo-50 text-indigo-700 font-bold">Tot junt</button>
-                                    <button type="button" id="frameTargetTextBtn" onclick="setFrameTarget('text')" class="py-1 text-[9px] rounded-md border border-slate-200 bg-white text-slate-600 font-semibold">Només text</button>
-                                    <button type="button" id="frameTargetImageBtn" onclick="setFrameTarget('image')" class="py-1 text-[9px] rounded-md border border-slate-200 bg-white text-slate-600 font-semibold">Només imatge</button>
+                                    <button type="button" id="frameTargetAllBtn" onclick="setFrameTarget('all')" class="py-0.5 text-[9px] rounded-md border-2 border-indigo-600 bg-indigo-50 text-indigo-700 font-bold">Tot junt</button>
+                                    <button type="button" id="frameTargetTextBtn" onclick="setFrameTarget('text')" class="py-0.5 text-[9px] rounded-md border border-slate-200 bg-white text-slate-600 font-semibold">Només text</button>
+                                    <button type="button" id="frameTargetImageBtn" onclick="setFrameTarget('image')" class="py-0.5 text-[9px] rounded-md border border-slate-200 bg-white text-slate-600 font-semibold">Només imatge</button>
                                 </div>
                             </div>
                         </div>
 
                         <!-- Image / Pictogram -->
-                        <div class="pt-1">
-                            <div class="flex items-center justify-between mb-1">
-                                <span id="ui-lbl-cell-img" class="text-[10px] font-bold text-slate-500">Imatge / Pictograma</span>
-                                <button type="button" id="removeImgBtn" onclick="removeCellImage()" class="hidden text-[10px] font-bold text-rose-600 hover:underline">Treu imatge</button>
+                        <div class="pt-0.5">
+                            <div class="flex items-center justify-between mb-0.5">
+                                <span id="ui-lbl-cell-img" class="text-[9px] font-bold text-slate-500">Imatge / Pictograma</span>
+                                <button type="button" id="removeImgBtn" onclick="removeCellImage()" class="hidden text-[9px] font-bold text-rose-600 hover:underline">Treu imatge</button>
                             </div>
 
-                            <label id="imageDropZone" class="flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl border border-dashed border-indigo-300 bg-indigo-50/40 hover:bg-indigo-50 text-indigo-700 text-[11px] font-semibold cursor-pointer transition">
+                            <label id="imageDropZone" class="flex items-center justify-center gap-1.5 px-2 py-1.5 rounded-lg border border-dashed border-indigo-300 bg-indigo-50/40 hover:bg-indigo-50 text-indigo-700 text-[10px] font-semibold cursor-pointer transition">
                                 <span>🖼️</span>
                                 <span id="ui-drop-title">Puja o arrossega imatge</span>
                                 <input type="file" accept="image/*" class="hidden" onchange="handleImageUpload(event)">
                             </label>
 
                             <!-- Quick Emojis -->
-                            <div class="mt-1.5">
-                                <span id="ui-lbl-quick-emojis" class="block text-[9px] font-semibold text-slate-400 mb-1">Pictogrames ràpids:</span>
+                            <div class="mt-1">
+                                <span id="ui-lbl-quick-emojis" class="block text-[9px] font-semibold text-slate-400 mb-0.5">Pictogrames ràpids:</span>
                                 <div class="grid grid-cols-7 gap-1">
-                                    <button type="button" onclick="applyQuickEmoji('🚩')" class="h-7 rounded bg-slate-50 hover:bg-indigo-50 border border-slate-200 text-sm flex items-center justify-center">🚩</button>
-                                    <button type="button" onclick="applyQuickEmoji('🏁')" class="h-7 rounded bg-slate-50 hover:bg-indigo-50 border border-slate-200 text-sm flex items-center justify-center">🏁</button>
-                                    <button type="button" onclick="applyQuickEmoji('⭐')" class="h-7 rounded bg-slate-50 hover:bg-indigo-50 border border-slate-200 text-sm flex items-center justify-center">⭐</button>
-                                    <button type="button" onclick="applyQuickEmoji('🏠')" class="h-7 rounded bg-slate-50 hover:bg-indigo-50 border border-slate-200 text-sm flex items-center justify-center">🏠</button>
-                                    <button type="button" onclick="applyQuickEmoji('🌳')" class="h-7 rounded bg-slate-50 hover:bg-indigo-50 border border-slate-200 text-sm flex items-center justify-center">🌳</button>
-                                    <button type="button" onclick="applyQuickEmoji('🍎')" class="h-7 rounded bg-slate-50 hover:bg-indigo-50 border border-slate-200 text-sm flex items-center justify-center">🍎</button>
-                                    <button type="button" onclick="applyQuickEmoji('🤖')" class="h-7 rounded bg-slate-50 hover:bg-indigo-50 border border-slate-200 text-sm flex items-center justify-center">🤖</button>
+                                    <button type="button" onclick="applyQuickEmoji('🚩')" class="h-6 rounded bg-slate-50 hover:bg-indigo-50 border border-slate-200 text-xs flex items-center justify-center">🚩</button>
+                                    <button type="button" onclick="applyQuickEmoji('🏁')" class="h-6 rounded bg-slate-50 hover:bg-indigo-50 border border-slate-200 text-xs flex items-center justify-center">🏁</button>
+                                    <button type="button" onclick="applyQuickEmoji('⭐')" class="h-6 rounded bg-slate-50 hover:bg-indigo-50 border border-slate-200 text-xs flex items-center justify-center">⭐</button>
+                                    <button type="button" onclick="applyQuickEmoji('🏠')" class="h-6 rounded bg-slate-50 hover:bg-indigo-50 border border-slate-200 text-xs flex items-center justify-center">🏠</button>
+                                    <button type="button" onclick="applyQuickEmoji('🌳')" class="h-6 rounded bg-slate-50 hover:bg-indigo-50 border border-slate-200 text-xs flex items-center justify-center">🌳</button>
+                                    <button type="button" onclick="applyQuickEmoji('🍎')" class="h-6 rounded bg-slate-50 hover:bg-indigo-50 border border-slate-200 text-xs flex items-center justify-center">🍎</button>
+                                    <button type="button" onclick="applyQuickEmoji('🤖')" class="h-6 rounded bg-slate-50 hover:bg-indigo-50 border border-slate-200 text-xs flex items-center justify-center">🤖</button>
                                 </div>
                             </div>
                         </div>
 
                         <!-- Layout Text + Image -->
                         <div>
-                            <span id="ui-lbl-content-layout" class="block text-[10px] font-bold text-slate-500 mb-1">Disposició Text + Imatge</span>
+                            <span id="ui-lbl-content-layout" class="block text-[9px] font-bold text-slate-500 mb-0.5">Disposició Text + Imatge</span>
                             <div class="grid grid-cols-3 gap-1">
-                                <button type="button" id="layoutOverlayBtn" onclick="setContentLayout('overlay')" title="Superposat" aria-label="Superposat" class="py-1.5 px-1.5 rounded-lg border-2 border-indigo-600 bg-indigo-50 text-indigo-700 flex items-center justify-center">
-                                    <svg class="w-7 h-7" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <button type="button" id="layoutOverlayBtn" onclick="setContentLayout('overlay')" title="Superposat" aria-label="Superposat" class="py-1 px-1 rounded-lg border-2 border-indigo-600 bg-indigo-50 text-indigo-700 flex items-center justify-center">
+                                    <svg class="w-5 h-5" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                                         <rect x="6" y="6" width="16" height="16" rx="3"/>
                                         <line x1="3.5" y1="14" x2="24.5" y2="14" stroke-width="2.6"/>
                                     </svg>
                                 </button>
-                                <button type="button" id="layoutImgTopBtn" onclick="setContentLayout('img-top')" title="Imatge dalt" aria-label="Imatge dalt" class="py-1.5 px-1.5 rounded-lg border border-slate-200 bg-white text-slate-600 flex items-center justify-center">
-                                    <svg class="w-7 h-7" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <button type="button" id="layoutImgTopBtn" onclick="setContentLayout('img-top')" title="Imatge dalt" aria-label="Imatge dalt" class="py-1 px-1 rounded-lg border border-slate-200 bg-white text-slate-600 flex items-center justify-center">
+                                    <svg class="w-5 h-5" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                                         <rect x="7" y="4" width="14" height="13" rx="2.5"/>
                                         <line x1="6" y1="22.5" x2="22" y2="22.5" stroke-width="2.6"/>
                                     </svg>
                                 </button>
-                                <button type="button" id="layoutTextTopBtn" onclick="setContentLayout('text-top')" title="Imatge baix" aria-label="Imatge baix" class="py-1.5 px-1.5 rounded-lg border border-slate-200 bg-white text-slate-600 flex items-center justify-center">
-                                    <svg class="w-7 h-7" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <button type="button" id="layoutTextTopBtn" onclick="setContentLayout('text-top')" title="Imatge baix" aria-label="Imatge baix" class="py-1 px-1 rounded-lg border border-slate-200 bg-white text-slate-600 flex items-center justify-center">
+                                    <svg class="w-5 h-5" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                                         <line x1="6" y1="5.5" x2="22" y2="5.5" stroke-width="2.6"/>
                                         <rect x="7" y="11" width="14" height="13" rx="2.5"/>
                                     </svg>
@@ -333,79 +358,98 @@
                         </div>
                     </div>
 
-                    <!-- 4. Black Contour Borders (1.0 cm real width) -->
-                    <div class="pt-2.5 border-t border-slate-100 space-y-2">
+                    <!-- 2. Colors & Background -->
+                    <div class="pt-1.5 border-t border-slate-100 space-y-1.5">
                         <div class="flex items-center justify-between">
-                            <span id="ui-sec-colors" class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-600">🎨 Colors i fons</span>
-                            <button type="button" onclick="duplicateStyleToAll()" class="text-[10px] font-bold text-indigo-600 hover:underline">
+                            <span id="ui-sec-colors" class="text-[9px] font-extrabold uppercase tracking-wider text-indigo-600">🎨 Colors i fons</span>
+                            <button type="button" onclick="duplicateStyleToAll()" class="text-[9px] font-bold text-indigo-600 hover:underline">
                                 <span id="ui-btn-apply-all-txt">Aplica estil a totes</span>
                             </button>
                         </div>
 
-                        <div class="grid grid-cols-2 gap-2">
-                            <div class="bg-slate-50 border border-slate-200 rounded-lg p-1.5">
-                                <label for="cellBgColorInput" id="ui-lbl-bg-color" class="block text-[9px] font-bold text-slate-500 mb-1">Color fons</label>
-                                <div class="flex items-center gap-1.5">
-                                    <input id="cellBgColorInput" type="color" value="#ffffff" class="w-6 h-6 rounded cursor-pointer border-0 bg-transparent">
-                                    <span id="bgColorHexLabel" class="text-[10px] font-mono text-slate-600">#ffffff</span>
+                        <div class="grid grid-cols-2 gap-1">
+                            <button type="button" id="copyStyleBtn" onclick="copyCellStyle()" class="py-1 px-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-indigo-50 hover:border-indigo-300 text-slate-700 text-[9px] font-bold flex items-center justify-center gap-1 transition">
+                                <span>📋</span> <span id="ui-btn-copy-style">Copia format</span>
+                            </button>
+                            <button type="button" id="pasteStyleBtn" onclick="pasteCellStyle()" disabled class="py-1 px-1.5 rounded-lg border border-slate-200 bg-slate-50 text-slate-400 text-[9px] font-bold flex items-center justify-center gap-1 transition opacity-60 cursor-not-allowed">
+                                <span>📥</span> <span id="ui-btn-paste-style">Enganxa format</span>
+                            </button>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-1.5">
+                            <div class="bg-slate-50 border border-slate-200 rounded-lg p-1">
+                                <label for="cellBgColorInput" id="ui-lbl-bg-color" class="block text-[9px] font-bold text-slate-500 mb-0.5">Color fons</label>
+                                <div class="flex items-center gap-1">
+                                    <input id="cellBgColorInput" type="color" value="#ffffff" class="w-5 h-5 rounded cursor-pointer border-0 bg-transparent">
+                                    <span id="bgColorHexLabel" class="text-[9px] font-mono text-slate-600">#ffffff</span>
                                 </div>
                             </div>
-                            <div class="bg-slate-50 border border-slate-200 rounded-lg p-1.5">
-                                <label for="cellTextColorInput" id="ui-lbl-text-color" class="block text-[9px] font-bold text-slate-500 mb-1">Color text</label>
-                                <div class="flex items-center gap-1.5">
-                                    <input id="cellTextColorInput" type="color" value="#0f172a" class="w-6 h-6 rounded cursor-pointer border-0 bg-transparent">
-                                    <span id="textColorHexLabel" class="text-[10px] font-mono text-slate-600">#0f172a</span>
+                            <div class="bg-slate-50 border border-slate-200 rounded-lg p-1">
+                                <label for="cellTextColorInput" id="ui-lbl-text-color" class="block text-[9px] font-bold text-slate-500 mb-0.5">Color text</label>
+                                <div class="flex items-center gap-1">
+                                    <input id="cellTextColorInput" type="color" value="#0f172a" class="w-5 h-5 rounded cursor-pointer border-0 bg-transparent">
+                                    <span id="textColorHexLabel" class="text-[9px] font-mono text-slate-600">#0f172a</span>
                                 </div>
                             </div>
                         </div>
 
                         <!-- Quick Pastels -->
-                        <div class="flex items-center gap-1.5 flex-wrap">
-                            <button type="button" onclick="setQuickBg('#ffffff', '#0f172a')" class="w-5 h-5 rounded-full bg-white border border-slate-300" title="Blanc"></button>
-                            <button type="button" onclick="setQuickBg('#fef08a', '#854d0e')" class="w-5 h-5 rounded-full bg-yellow-200 border border-yellow-400" title="Groc"></button>
-                            <button type="button" onclick="setQuickBg('#bbf7d0', '#166534')" class="w-5 h-5 rounded-full bg-green-200 border border-green-400" title="Verd"></button>
-                            <button type="button" onclick="setQuickBg('#bfdbfe', '#1e40af')" class="w-5 h-5 rounded-full bg-blue-200 border border-blue-400" title="Blau"></button>
-                            <button type="button" onclick="setQuickBg('#fecdd3', '#9f1239')" class="w-5 h-5 rounded-full bg-rose-200 border border-rose-400" title="Rosa"></button>
-                            <button type="button" onclick="setQuickBg('#e9d5ff', '#6b21a8')" class="w-5 h-5 rounded-full bg-purple-200 border border-purple-400" title="Lila"></button>
-                            <button type="button" onclick="setQuickBg('#fed7aa', '#9a3412')" class="w-5 h-5 rounded-full bg-orange-200 border border-orange-400" title="Taronja"></button>
+                        <div class="flex items-center gap-1 flex-wrap">
+                            <button type="button" onclick="setQuickBg('#ffffff', '#0f172a')" class="w-4 h-4 rounded-full bg-white border border-slate-300" title="Blanc"></button>
+                            <button type="button" onclick="setQuickBg('#fef08a', '#854d0e')" class="w-4 h-4 rounded-full bg-yellow-200 border border-yellow-400" title="Groc"></button>
+                            <button type="button" onclick="setQuickBg('#bbf7d0', '#166534')" class="w-4 h-4 rounded-full bg-green-200 border border-green-400" title="Verd"></button>
+                            <button type="button" onclick="setQuickBg('#bfdbfe', '#1e40af')" class="w-4 h-4 rounded-full bg-blue-200 border border-blue-400" title="Blau"></button>
+                            <button type="button" onclick="setQuickBg('#fecdd3', '#9f1239')" class="w-4 h-4 rounded-full bg-rose-200 border border-rose-400" title="Rosa"></button>
+                            <button type="button" onclick="setQuickBg('#e9d5ff', '#6b21a8')" class="w-4 h-4 rounded-full bg-purple-200 border border-purple-400" title="Lila"></button>
+                            <button type="button" onclick="setQuickBg('#fed7aa', '#9a3412')" class="w-4 h-4 rounded-full bg-orange-200 border border-orange-400" title="Taronja"></button>
                         </div>
                     </div>
 
                     <!-- 3. Paths -->
-                    <div class="pt-2.5 border-t border-slate-100 space-y-2">
+                    <div class="pt-1.5 border-t border-slate-100 space-y-1.5">
                         <div class="flex items-center justify-between">
-                            <span id="ui-sec-paths" class="block text-[10px] font-extrabold uppercase tracking-wider text-indigo-600">🛣️ Camins</span>
-                            <button type="button" onclick="applyPathPreset([])" class="text-[10px] font-bold text-rose-600 hover:underline flex items-center gap-0.5">
+                            <span id="ui-sec-paths" class="block text-[9px] font-extrabold uppercase tracking-wider text-indigo-600">🛣️ Camins</span>
+                            <button type="button" onclick="applyPathPreset([])" class="text-[9px] font-bold text-rose-600 hover:underline flex items-center gap-0.5">
                                 <span>✕</span> <span id="ui-path-clear">Cap</span>
                             </button>
                         </div>
 
-                        <div class="grid grid-cols-2 gap-1.5">
-                            <button type="button" id="pathStyle1Btn" onclick="setPathStyle('line')" class="p-1.5 rounded-lg border-2 border-indigo-600 bg-indigo-50 text-indigo-800 text-[10px] font-bold flex items-center gap-1.5 transition">
-                                <span class="w-4 h-1.5 bg-slate-900 rounded-full inline-block"></span>
-                                <span id="ui-path-style1">Estil 1</span>
-                            </button>
-                            <button type="button" id="pathStyle2Btn" onclick="setPathStyle('dirt')" class="p-1.5 rounded-lg border border-slate-200 bg-white text-slate-600 text-[10px] font-semibold flex items-center gap-1.5 transition">
-                                <span class="w-4 h-2 bg-amber-600 border border-amber-900 rounded-xs inline-block"></span>
-                                <span id="ui-path-style2">Estil 2</span>
-                            </button>
+                        <div class="flex items-center gap-1">
+                            <div class="grid grid-cols-2 gap-1 flex-1 min-w-0">
+                                <button type="button" id="pathStyle1Btn" onclick="setPathStyle('line')" class="p-1 rounded-lg border-2 border-indigo-600 bg-indigo-50 text-indigo-800 text-[10px] font-bold flex items-center justify-center gap-1 transition whitespace-nowrap">
+                                    <span class="w-3 h-1.5 bg-slate-900 rounded-full inline-block shrink-0"></span>
+                                    <span id="ui-path-style1">Estil 1</span>
+                                </button>
+                                <button type="button" id="pathStyle2Btn" onclick="setPathStyle('dirt')" class="p-1 rounded-lg border border-slate-200 bg-white text-slate-600 text-[10px] font-semibold flex items-center justify-center gap-1 transition whitespace-nowrap">
+                                    <span class="w-3 h-1.5 bg-amber-600 border border-amber-900 rounded-xs inline-block shrink-0"></span>
+                                    <span id="ui-path-style2">Estil 2</span>
+                                </button>
+                            </div>
+
+                            <!-- Black line real thickness (cm) -->
+                            <div id="blackLineWidthWrap" class="flex items-center gap-1 bg-slate-50 border border-slate-200 rounded-lg px-1.5 py-1 shrink-0" title="Gruix línia (cm)">
+                                <label for="blackLineWidthInput" id="ui-lbl-line-width" class="text-[9px] font-bold text-slate-500 whitespace-nowrap">Gruix</label>
+                                <input id="blackLineWidthInput" type="number" min="0.5" max="5.0" step="0.1" value="2.0" oninput="setBlackLineWidth(this.value)"
+                                    class="w-11 px-0.5 py-0 text-[10px] font-bold text-center bg-white border border-slate-200 rounded focus:outline-none focus:ring-1 focus:ring-indigo-500">
+                                <span class="text-[9px] font-semibold text-slate-400">cm</span>
+                            </div>
                         </div>
 
                         <div class="grid grid-cols-3 gap-1">
-                            <button type="button" id="pathStraightBtn" onclick="cycleStraightPath()" class="py-1.5 px-1 rounded-lg border border-slate-200 bg-white text-slate-600 text-[10px] font-bold flex flex-col items-center justify-center gap-0.5 transition">
-                                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+                            <button type="button" id="pathStraightBtn" onclick="cycleStraightPath()" class="py-1 px-1 rounded-lg border border-slate-200 bg-white text-slate-600 text-[9px] font-bold flex flex-col items-center justify-center gap-0.5 transition">
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
                                     <line x1="3" y1="12" x2="21" y2="12"/>
                                 </svg>
                                 <span id="ui-path-straight">Recta ↻</span>
                             </button>
-                            <button type="button" id="pathCurveBtn" onclick="cycleCurvePath()" class="py-1.5 px-1 rounded-lg border border-slate-200 bg-white text-slate-600 text-[10px] font-bold flex flex-col items-center justify-center gap-0.5 transition">
-                                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+                            <button type="button" id="pathCurveBtn" onclick="cycleCurvePath()" class="py-1 px-1 rounded-lg border border-slate-200 bg-white text-slate-600 text-[9px] font-bold flex flex-col items-center justify-center gap-0.5 transition">
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
                                     <path d="M12 21 Q12 12 21 12"/>
                                 </svg>
                                 <span id="ui-path-curve">Corba ↻</span>
                             </button>
-                            <button type="button" id="pathCrossBtn" onclick="cycleIntersectionPath()" class="py-1.5 px-1 rounded-lg border border-slate-200 bg-white text-slate-600 text-[10px] font-bold flex flex-col items-center justify-center gap-0.5 transition">
-                                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+                            <button type="button" id="pathCrossBtn" onclick="cycleIntersectionPath()" class="py-1 px-1 rounded-lg border border-slate-200 bg-white text-slate-600 text-[9px] font-bold flex flex-col items-center justify-center gap-0.5 transition">
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
                                     <line x1="12" y1="3" x2="12" y2="21"/>
                                     <line x1="3" y1="12" x2="21" y2="12"/>
                                 </svg>
@@ -414,46 +458,46 @@
                         </div>
 
                         <!-- Intersection type selector (shown when an intersection is active) -->
-                        <div id="intersectionTypeWrap" class="hidden pt-1">
-                            <span id="ui-lbl-intersection-type" class="block text-[9px] font-bold text-slate-400 mb-1">Tipus d'intersecció:</span>
+                        <div id="intersectionTypeWrap" class="hidden pt-0.5">
+                            <span id="ui-lbl-intersection-type" class="block text-[9px] font-bold text-slate-400 mb-0.5">Tipus d'intersecció:</span>
                             <div class="grid grid-cols-3 gap-1">
-                                <button type="button" id="interCross4Btn" onclick="setIntersectionType('cross4')" class="py-1 px-1 rounded-md border-2 border-indigo-600 bg-indigo-50 text-indigo-700 text-[10px] font-bold flex items-center justify-center gap-1">
+                                <button type="button" id="interCross4Btn" onclick="setIntersectionType('cross4')" class="py-0.5 px-1 rounded-md border-2 border-indigo-600 bg-indigo-50 text-indigo-700 text-[9px] font-bold flex items-center justify-center gap-0.5">
                                     <span>┼</span> <span id="ui-inter-cross4">Creu (4)</span>
                                 </button>
-                                <button type="button" id="interTBtn" onclick="setIntersectionType('t')" class="py-1 px-1 rounded-md border border-slate-200 bg-white text-slate-600 text-[10px] font-semibold flex items-center justify-center gap-1">
+                                <button type="button" id="interTBtn" onclick="setIntersectionType('t')" class="py-0.5 px-1 rounded-md border border-slate-200 bg-white text-slate-600 text-[9px] font-semibold flex items-center justify-center gap-0.5">
                                     <span>┬</span> <span id="ui-inter-t">En T ↻</span>
                                 </button>
-                                <button type="button" id="interYBtn" onclick="setIntersectionType('y')" class="py-1 px-1 rounded-md border border-slate-200 bg-white text-slate-600 text-[10px] font-semibold flex items-center justify-center gap-1">
+                                <button type="button" id="interYBtn" onclick="setIntersectionType('y')" class="py-0.5 px-1 rounded-md border border-slate-200 bg-white text-slate-600 text-[9px] font-semibold flex items-center justify-center gap-0.5">
                                     <span>⑂</span> <span id="ui-inter-y">Corba T ↻</span>
                                 </button>
                             </div>
                         </div>
                     </div>
 
-                    <!-- 4. Black Contour Borders (1.0 cm real width, synced with adjacent cell) -->
-                    <div class="pt-2.5 border-t border-slate-100 space-y-2">
+                    <!-- 4. Black Contour Borders (1.0 cm real width) -->
+                    <div class="pt-1.5 border-t border-slate-100 space-y-1">
                         <div class="flex items-center justify-between">
-                            <span id="ui-sec-borders" class="block text-[10px] font-extrabold uppercase tracking-wider text-indigo-600">⬛ Contorn negre (1 cm)</span>
-                            <button type="button" onclick="clearCellBorders()" class="text-[10px] font-bold text-rose-600 hover:underline flex items-center gap-0.5">
+                            <span id="ui-sec-borders" class="block text-[9px] font-extrabold uppercase tracking-wider text-indigo-600">⬛ Contorn negre (1 cm)</span>
+                            <button type="button" onclick="clearCellBorders()" class="text-[9px] font-bold text-rose-600 hover:underline flex items-center gap-0.5">
                                 <span>✕</span> <span id="ui-border-clear">Cap</span>
                             </button>
                         </div>
 
                         <div class="grid grid-cols-4 gap-1">
-                            <button type="button" id="borderTopBtn" onclick="toggleCellBorder('top')" class="py-1.5 px-1 rounded-lg border border-slate-200 bg-white text-slate-600 text-[10px] font-bold flex flex-col items-center justify-center gap-0.5 transition">
-                                <span class="w-4 h-3 border-t-[3px] border-slate-900 bg-slate-100 inline-block rounded-[1px]"></span>
+                            <button type="button" id="borderTopBtn" onclick="toggleCellBorder('top')" class="py-1 px-0.5 rounded-lg border border-slate-200 bg-white text-slate-600 text-[9px] font-bold flex flex-col items-center justify-center gap-0.5 transition">
+                                <span class="w-3.5 h-2.5 border-t-[3px] border-slate-900 bg-slate-100 inline-block rounded-[1px]"></span>
                                 <span id="ui-border-top">Dalt</span>
                             </button>
-                            <button type="button" id="borderBottomBtn" onclick="toggleCellBorder('bottom')" class="py-1.5 px-1 rounded-lg border border-slate-200 bg-white text-slate-600 text-[10px] font-bold flex flex-col items-center justify-center gap-0.5 transition">
-                                <span class="w-4 h-3 border-b-[3px] border-slate-900 bg-slate-100 inline-block rounded-[1px]"></span>
+                            <button type="button" id="borderBottomBtn" onclick="toggleCellBorder('bottom')" class="py-1 px-0.5 rounded-lg border border-slate-200 bg-white text-slate-600 text-[9px] font-bold flex flex-col items-center justify-center gap-0.5 transition">
+                                <span class="w-3.5 h-2.5 border-b-[3px] border-slate-900 bg-slate-100 inline-block rounded-[1px]"></span>
                                 <span id="ui-border-bottom">Baix</span>
                             </button>
-                            <button type="button" id="borderLeftBtn" onclick="toggleCellBorder('left')" class="py-1.5 px-1 rounded-lg border border-slate-200 bg-white text-slate-600 text-[10px] font-bold flex flex-col items-center justify-center gap-0.5 transition">
-                                <span class="w-4 h-3 border-l-[3px] border-slate-900 bg-slate-100 inline-block rounded-[1px]"></span>
+                            <button type="button" id="borderLeftBtn" onclick="toggleCellBorder('left')" class="py-1 px-0.5 rounded-lg border border-slate-200 bg-white text-slate-600 text-[9px] font-bold flex flex-col items-center justify-center gap-0.5 transition">
+                                <span class="w-3.5 h-2.5 border-l-[3px] border-slate-900 bg-slate-100 inline-block rounded-[1px]"></span>
                                 <span id="ui-border-left">Esq.</span>
                             </button>
-                            <button type="button" id="borderRightBtn" onclick="toggleCellBorder('right')" class="py-1.5 px-1 rounded-lg border border-slate-200 bg-white text-slate-600 text-[10px] font-bold flex flex-col items-center justify-center gap-0.5 transition">
-                                <span class="w-4 h-3 border-r-[3px] border-slate-900 bg-slate-100 inline-block rounded-[1px]"></span>
+                            <button type="button" id="borderRightBtn" onclick="toggleCellBorder('right')" class="py-1 px-0.5 rounded-lg border border-slate-200 bg-white text-slate-600 text-[9px] font-bold flex flex-col items-center justify-center gap-0.5 transition">
+                                <span class="w-3.5 h-2.5 border-r-[3px] border-slate-900 bg-slate-100 inline-block rounded-[1px]"></span>
                                 <span id="ui-border-right">Dreta</span>
                             </button>
                         </div>
@@ -554,32 +598,99 @@
             lang: 'ca',
             title: '',
             format: 'mtiny',
+            pocketReductionCm: 0,
+            blackLineWidthCm: 2.0,
             rows: 3,
             cols: 4,
             selected: { r: 0, c: 0 },
             activeTab: 'grid',
             activePathStyle: 'line',
+            copiedStyle: null,
+            defaultTextStyle: {
+                fontFamily: 'standard',
+                textSize: 'auto',
+                textColor: '#0f172a',
+                textFrame: 'none',
+                frameTarget: 'all',
+                contentLayout: 'overlay'
+            },
             cells: []
         };
 
         let draggedCellCoords = null;
 
         function createDefaultCell() {
-            return {
-                text: '',
+            const dts = state.defaultTextStyle || {
                 fontFamily: 'standard',
                 textSize: 'auto',
+                textColor: '#0f172a',
                 textFrame: 'none',
                 frameTarget: 'all',
+                contentLayout: 'overlay'
+            };
+            return {
+                text: '',
+                fontFamily: dts.fontFamily,
+                textSize: dts.textSize,
+                textFrame: dts.textFrame,
+                frameTarget: dts.frameTarget,
                 bgColor: '#ffffff',
-                textColor: '#0f172a',
+                textColor: dts.textColor,
                 image: null,
                 _imgObj: null,
-                contentLayout: 'overlay',
+                contentLayout: dts.contentLayout,
                 pathEdges: [],
                 intersectionMode: 'straight',
                 borders: { top: false, right: false, bottom: false, left: false }
             };
+        }
+
+        function applyDefaultTextStyleToCell(cell) {
+            const dts = state.defaultTextStyle;
+            if (!dts) return;
+            cell.fontFamily = dts.fontFamily;
+            cell.textSize = dts.textSize;
+            cell.textColor = dts.textColor;
+            cell.textFrame = dts.textFrame;
+            cell.frameTarget = dts.frameTarget;
+            cell.contentLayout = dts.contentLayout;
+        }
+
+        function getEffectiveCellSpec() {
+            const base = FORMAT_SPECS[state.format] || FORMAT_SPECS.mtiny;
+            const red = state.pocketReductionCm || 0;
+            const w = Math.max(4, +(base.widthCm - red).toFixed(1));
+            const h = Math.max(4, +(base.heightCm - red).toFixed(1));
+            const baseName = base.label.split(' (')[0];
+            const fmtW = w.toFixed(1).replace('.', ',');
+            const fmtH = h.toFixed(1).replace('.', ',');
+            return {
+                label: red > 0 ? `${baseName} (${fmtW} × ${fmtH} cm · -${red} cm)` : base.label,
+                widthCm: w,
+                heightCm: h
+            };
+        }
+
+        function setPocketReduction(cm) {
+            state.pocketReductionCm = cm;
+            [0, 2, 4].forEach(val => {
+                const btn = document.getElementById(`pocket-${val}-btn`);
+                if (!btn) return;
+                btn.className = (val === cm)
+                    ? 'py-1.5 px-1 rounded-lg border-2 border-indigo-600 bg-indigo-50 text-indigo-700 text-[10px] font-bold transition'
+                    : 'py-1.5 px-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 text-[10px] font-semibold transition';
+            });
+            const hint = document.getElementById('ui-pocket-hint');
+            if (hint) hint.classList.toggle('hidden', cm === 0);
+            updateA4PreviewCaption();
+            updateDimensionSummary();
+            renderAll();
+        }
+
+        function updateA4PreviewCaption() {
+            const tr = TRANSLATIONS[state.lang] || TRANSLATIONS.ca;
+            const hasTabs = (state.pocketReductionCm || 0) === 0;
+            setTextById('ui-a4-preview-caption', hasTabs ? tr.a4CaptionTabs : tr.a4Caption);
         }
 
         // --- MULTI-LANGUAGE SUPPORT (CA, ES, EN, GL, EU) ---
@@ -629,11 +740,14 @@
                 lblExportSection: "Exporta el taulell",
                 btnPdfCells: "PDF 1:1 (Per caselles)",
                 btnPdfFull: "PDF Taulell complet",
-                tabGrid: "🧩 Vista General",
+                tabGrid: "🧩 Edició",
+                tabOverview: "🗺️ Vista general",
+                overviewTitle: "Vista general",
                 tabA4: "📄 Vista de full A4/A3 (1:1)",
                 btnClearGrid: "Neteja graella",
                 gridHelper: "Clic per editar · Arrossega per intercanviar",
-                a4Caption: "Previsualització exacta amb pestanyes d'enganxar (COLA)",
+                a4CaptionTabs: "Vista prèvia amb pestanyes per enganxar",
+                a4Caption: "Previsualització exacta sense pestanyes d'enganxar",
                 minimapLabel: "Mapa:",
                 editorTitle: "Editor de casella",
                 editingPrefix: "Editant:",
@@ -656,6 +770,8 @@
                 lblContentLayout: "Disposició Text + Imatge",
                 secColors: "🎨 Colors i fons",
                 btnApplyAll: "Aplica estil a totes",
+                btnCopyStyle: "Copia format",
+                btnPasteStyle: "Enganxa format",
                 lblBgColor: "Color fons",
                 lblTextColor: "Color text",
                 secPaths: "🛣️ Camins",
@@ -681,28 +797,28 @@
                 helpHtml: `
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1">
-                            <h3 class="font-bold text-slate-900 flex items-center gap-1.5"><span>📐</span> 1. Formats sempre quadrats i marges</h3>
-                            <p class="text-xs">Totes les caselles són <strong>quadrades (1:1)</strong>: <em>mTiny</em> (17,5 cm), <em>Bee-Bot</em> (15,0 cm), <em>Full A4</em> (19,0 cm) i <em>Full A3</em> (27,7 cm). Els formats A4 i A3 inclouen un <strong>marge d'1 cm</strong> per evitar la impressió a sang i un requadre interior guia. Defineix de 1×1 fins a 8×8 caselles.</p>
+                            <h3 class="font-bold text-slate-900 flex items-center gap-1.5"><span>📐</span> 1. Títol, format, butxaca i dimensions</h3>
+                            <p class="text-xs">Comença posant un <strong>títol</strong> al taulell i escollint una mida sempre <strong>quadrada (1:1)</strong>: <em>mTiny</em> (17,5 cm), <em>Bee-Bot</em> (15,0 cm), <em>Full A4</em> (19,0 cm) o <em>Full A3</em> (27,7 cm). Si fas servir un tapet amb <strong>butxaca transparent</strong>, activa la reducció de <strong>-2 cm</strong> o <strong>-4 cm</strong> (s'eliminen les pestanyes COLA). Defineix la graella d'1×1 a 8×8 caselles.</p>
                         </div>
                         <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1">
-                            <h3 class="font-bold text-slate-900 flex items-center gap-1.5"><span>🔤</span> 2. Contingut, tipografia i pictogrames</h3>
-                            <p class="text-xs">Afegeix text o números escollint entre <strong>5 tipografies</strong> (incloent-hi lletra escolar i lligada) i mides automàtiques o manuals. Pots pujar o arrossegar imatges pròpies o inserir <strong>pictogrames ràpids</strong> amb un clic.</p>
+                            <h3 class="font-bold text-slate-900 flex items-center gap-1.5"><span>🖱️</span> 2. Navegació i edició ràpida</h3>
+                            <p class="text-xs">Fes <strong>clic</strong> en una casella per editar-la o mou-te per la graella amb les <strong>tecles de direcció</strong> (↑ ↓ ← →). Pots fer <strong>doble clic</strong> sobre qualsevol casella per escriure-hi directament (<em>Enter</em> desa, <em>Esc</em> cancel·la) i <strong>arrossegar</strong> una casella sobre una altra per intercanviar-les.</p>
                         </div>
                         <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1">
-                            <h3 class="font-bold text-slate-900 flex items-center gap-1.5"><span>🖼️</span> 3. Disposició i marcs combinats</h3>
-                            <p class="text-xs">Combina text i imatge en <strong>3 disposicions</strong> (superposat, imatge dalt o imatge baix). Aplica un <strong>requadre</strong> o un <strong>cercle perfecte</strong> i decideix si envolta <em>tot junt</em>, <em>només el text</em> o <em>només la imatge</em>.</p>
+                            <h3 class="font-bold text-slate-900 flex items-center gap-1.5"><span>🔤</span> 3. Contingut, imatges i marcs</h3>
+                            <p class="text-xs">Afegeix text amb <strong>5 tipografies</strong> i mides automàtiques o manuals, imatges pròpies o <strong>pictogrames ràpids</strong>. Combina text i imatge en <strong>3 disposicions</strong> (superposat, imatge dalt o baix) i aplica un <strong>requadre</strong> o <strong>cercle</strong> a <em>tot junt</em>, <em>només text</em> o <em>només imatge</em>.</p>
                         </div>
                         <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1">
-                            <h3 class="font-bold text-slate-900 flex items-center gap-1.5"><span>🎨</span> 4. Colors i estil global</h3>
-                            <p class="text-xs">Personalitza el color de fons i del text amb el selector lliure o la paleta pastel. Fes servir <strong>«Aplica estil a totes»</strong> per unificar colors, tipografia, disposició i marcs de tot el taulell alhora.</p>
+                            <h3 class="font-bold text-slate-900 flex items-center gap-1.5"><span>🎨</span> 4. Format persistent, colors i còpia d'estil</h3>
+                            <p class="text-xs">Personalitza fons i text lliurement o amb la paleta pastel. El <strong>format de text</strong> que triïs queda memoritzat automàticament per a les noves caselles. Fes servir <strong>Copia / Enganxa format</strong> per clonar tot l'estil (incloent-hi contorns) o <strong>«Aplica estil a totes»</strong> per unificar el taulell.</p>
                         </div>
                         <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1">
-                            <h3 class="font-bold text-slate-900 flex items-center gap-1.5"><span>🛣️</span> 5. Camins i seguidors de línia</h3>
-                            <p class="text-xs">Tria entre <strong>Estil 1</strong> (línia negra de 2 cm reals per a robots seguidors de línia) i <strong>Estil 2</strong> (camí dibuixat d'1/3 de la casella). Clica repetidament sobre <em>Recta ↻</em> o <em>Corba ↻</em> per girar-los, o usa <em>Intersecció</em>.</p>
+                            <h3 class="font-bold text-slate-900 flex items-center gap-1.5"><span>🛣️</span> 5. Camins i contorns negres</h3>
+                            <p class="text-xs">Tria <strong>Estil 1</strong> (línia negra de <strong>gruix personalitzable en cm</strong> que es manté encara que redueixis la casella) o <strong>Estil 2</strong> (camí d'1/3 de casella). Clica repetidament a <em>Recta ↻</em>, <em>Corba ↻</em> o <em>Intersecció</em> (creu, T o corba T). També pots activar <strong>contorns negres d'1 cm</strong> a cada costat.</p>
                         </div>
                         <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1">
-                            <h3 class="font-bold text-slate-900 flex items-center gap-1.5"><span>🖨️</span> 6. Graella interactiva i PDF 1:1</h3>
-                            <p class="text-xs">Arrossega qualsevol casella sobre una altra per intercanviar-les. Revisa la <strong>Vista de full A4/A3 (1:1)</strong> amb minimapa i exporta el <strong>PDF 1:1 (Per caselles)</strong> amb pestanyes <em>COLA</em> o el <strong>PDF Taulell complet</strong>.</p>
+                            <h3 class="font-bold text-slate-900 flex items-center gap-1.5"><span>🖨️</span> 6. Previsualització i exportació PDF</h3>
+                            <p class="text-xs">Passa a <strong>Vista general</strong> o <strong>Vista de full A4/A3 (1:1)</strong> amb minimapa (en aquestes vistes l'edició queda bloquejada per seguretat). Comprova si hi ha pestanyes per enganxar o no, i exporta el <strong>PDF 1:1 (Per caselles)</strong> o el <strong>PDF Taulell complet</strong>.</p>
                         </div>
                     </div>
                 `,
@@ -728,11 +844,14 @@
                 lblExportSection: "Exportar el tablero",
                 btnPdfCells: "PDF 1:1 (Por casillas)",
                 btnPdfFull: "PDF Tablero completo",
-                tabGrid: "🧩 Vista General",
+                tabGrid: "🧩 Edición",
+                tabOverview: "🗺️ Vista general",
+                overviewTitle: "Vista general",
                 tabA4: "📄 Vista de hoja A4/A3 (1:1)",
                 btnClearGrid: "Limpiar cuadrícula",
                 gridHelper: "Clic para editar · Arrastra para intercambiar",
-                a4Caption: "Previsualización exacta con pestañas de pegar (COLA)",
+                a4CaptionTabs: "Vista previa con pestañas para pegar",
+                a4Caption: "Previsualización exacta sin pestañas de pegar",
                 minimapLabel: "Mapa:",
                 editorTitle: "Editor de casilla",
                 editingPrefix: "Editando:",
@@ -755,6 +874,8 @@
                 lblContentLayout: "Disposición Texto + Imagen",
                 secColors: "🎨 Colores y fondo",
                 btnApplyAll: "Aplicar estilo a todas",
+                btnCopyStyle: "Copiar formato",
+                btnPasteStyle: "Pegar formato",
                 lblBgColor: "Color fondo",
                 lblTextColor: "Color texto",
                 secPaths: "🛣️ Caminos",
@@ -780,28 +901,28 @@
                 helpHtml: `
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1">
-                            <h3 class="font-bold text-slate-900 flex items-center gap-1.5"><span>📐</span> 1. Formatos siempre cuadrados y márgenes</h3>
-                            <p class="text-xs">Todas las casillas son <strong>cuadradas (1:1)</strong>: <em>mTiny</em> (17,5 cm), <em>Bee-Bot</em> (15,0 cm), <em>Hoja A4</em> (19,0 cm) y <em>Hoja A3</em> (27,7 cm). A4 y A3 incluyen un <strong>margen de 1 cm</strong> para evitar impresión a sangre y un recuadro interior guía. Configura de 1×1 a 8×8 casillas.</p>
+                            <h3 class="font-bold text-slate-900 flex items-center gap-1.5"><span>📐</span> 1. Título, formato, bolsillo y dimensiones</h3>
+                            <p class="text-xs">Empieza poniendo un <strong>título</strong> al tablero y eligiendo un tamaño siempre <strong>cuadrado (1:1)</strong>: <em>mTiny</em> (17,5 cm), <em>Bee-Bot</em> (15,0 cm), <em>Hoja A4</em> (19,0 cm) o <em>Hoja A3</em> (27,7 cm). Si usas un tapete con <strong>bolsillo transparente</strong>, reduce <strong>-2 cm</strong> o <strong>-4 cm</strong> (sin pestañas COLA). Define de 1×1 a 8×8 casillas.</p>
                         </div>
                         <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1">
-                            <h3 class="font-bold text-slate-900 flex items-center gap-1.5"><span>🔤</span> 2. Contenido, tipografía y pictogramas</h3>
-                            <p class="text-xs">Añade texto o números con <strong>5 tipografías</strong> (incluida escolar y ligada) y tamaños automáticos o fijos. Sube o arrastra imágenes propias o usa los <strong>pictogramas rápidos</strong>.</p>
+                            <h3 class="font-bold text-slate-900 flex items-center gap-1.5"><span>🖱️</span> 2. Navegación y edición rápida</h3>
+                            <p class="text-xs">Haz <strong>clic</strong> en una casilla para editarla o muévete con las <strong>teclas de dirección</strong> (↑ ↓ ← →). Haz <strong>doble clic</strong> sobre cualquier casilla para escribir directamente (<em>Enter</em> guarda, <em>Esc</em> cancela) y <strong>arrastra</strong> una casilla sobre otra para intercambiarlas.</p>
                         </div>
                         <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1">
-                            <h3 class="font-bold text-slate-900 flex items-center gap-1.5"><span>🖼️</span> 3. Disposición y marcos combinados</h3>
-                            <p class="text-xs">Combina texto e imagen en <strong>3 disposiciones</strong> (superpuesto, imagen arriba o imagen abajo). Aplica un <strong>recuadro</strong> o <strong>círculo perfecto</strong> alrededor de <em>todo junto</em>, <em>solo texto</em> o <em>solo imagen</em>.</p>
+                            <h3 class="font-bold text-slate-900 flex items-center gap-1.5"><span>🔤</span> 3. Contenido, imágenes y marcos</h3>
+                            <p class="text-xs">Añade texto con <strong>5 tipografías</strong> y tamaños automáticos o fijos, imágenes propias o <strong>pictogramas rápidos</strong>. Combina texto e imagen en <strong>3 disposiciones</strong> y aplica un <strong>recuadro</strong> o <strong>círculo</strong> a <em>todo junto</em>, <em>solo texto</em> o <em>solo imagen</em>.</p>
                         </div>
                         <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1">
-                            <h3 class="font-bold text-slate-900 flex items-center gap-1.5"><span>🎨</span> 4. Colores y estilo global</h3>
-                            <p class="text-xs">Personaliza los colores de fondo y texto libremente o con la paleta pastel. Usa <strong>«Aplicar estilo a todas»</strong> para unificar el diseño de todo el tablero en un clic.</p>
+                            <h3 class="font-bold text-slate-900 flex items-center gap-1.5"><span>🎨</span> 4. Formato persistente, colores y copia de estilo</h3>
+                            <p class="text-xs">Personaliza fondo y texto libremente o con la paleta pastel. El <strong>formato de texto</strong> se recuerda automáticamente para las nuevas casillas. Usa <strong>Copiar / Pegar formato</strong> para clonar todo el estilo (incluidos contornos) o <strong>«Aplicar estilo a todas»</strong>.</p>
                         </div>
                         <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1">
-                            <h3 class="font-bold text-slate-900 flex items-center gap-1.5"><span>🛣️</span> 5. Caminos y siguelíneas</h3>
-                            <p class="text-xs">Elige entre <strong>Estilo 1</strong> (línea negra de 2 cm reales para robots siguelíneas) y <strong>Estilo 2</strong> (camino dibujado de 1/3 de casilla). Haz clic repetido en <em>Recta ↻</em> o <em>Curva ↻</em> para girarlos, o usa <em>Intersección</em>.</p>
+                            <h3 class="font-bold text-slate-900 flex items-center gap-1.5"><span>🛣️</span> 5. Caminos y contornos negros</h3>
+                            <p class="text-xs">Elige <strong>Estilo 1</strong> (línea negra de <strong>grosor personalizable en cm</strong> que se mantiene aunque reduzcas la casilla) o <strong>Estilo 2</strong> (camino de 1/3 de casilla). Pulsa repetidamente <em>Recta ↻</em>, <em>Curva ↻</em> o <em>Intersección</em>. Añade <strong>contornos negros de 1 cm</strong> en cada lado.</p>
                         </div>
                         <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1">
-                            <h3 class="font-bold text-slate-900 flex items-center gap-1.5"><span>🖨️</span> 6. Cuadrícula interactiva y PDF 1:1</h3>
-                            <p class="text-xs">Arrastra una casilla sobre otra para intercambiarlas. Revisa la <strong>Vista de hoja A4/A3 (1:1)</strong> con minimapa y exporta el <strong>PDF 1:1 (Por casillas)</strong> con pestañas <em>COLA</em> o el <strong>PDF Tablero completo</strong>.</p>
+                            <h3 class="font-bold text-slate-900 flex items-center gap-1.5"><span>🖨️</span> 6. Previsualización y exportación PDF</h3>
+                            <p class="text-xs">Cambia a <strong>Vista general</strong> o <strong>Vista de hoja A4/A3 (1:1)</strong> con minimapa (en estas vistas la edición queda bloqueada). Revisa si lleva pestañas para pegar o no, y exporta el <strong>PDF 1:1 (Por casillas)</strong> o el <strong>PDF Tablero completo</strong>.</p>
                         </div>
                     </div>
                 `,
@@ -827,11 +948,14 @@
                 lblExportSection: "Export mat",
                 btnPdfCells: "PDF 1:1 (By tiles)",
                 btnPdfFull: "PDF Full mat",
-                tabGrid: "🧩 Overview",
+                tabGrid: "🧩 Edit",
+                tabOverview: "🗺️ Overview",
+                overviewTitle: "Overview",
                 tabA4: "📄 A4/A3 Sheet View (1:1)",
                 btnClearGrid: "Clear grid",
                 gridHelper: "Click to edit · Drag to swap",
-                a4Caption: "Exact preview with glue tabs (COLA)",
+                a4CaptionTabs: "Preview with glue tabs",
+                a4Caption: "Exact preview without glue tabs",
                 minimapLabel: "Map:",
                 editorTitle: "Tile editor",
                 editingPrefix: "Editing:",
@@ -854,6 +978,8 @@
                 lblContentLayout: "Text + Image Layout",
                 secColors: "🎨 Colors & background",
                 btnApplyAll: "Apply style to all",
+                btnCopyStyle: "Copy format",
+                btnPasteStyle: "Paste format",
                 lblBgColor: "Background",
                 lblTextColor: "Text color",
                 secPaths: "🛣️ Paths",
@@ -879,28 +1005,28 @@
                 helpHtml: `
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1">
-                            <h3 class="font-bold text-slate-900 flex items-center gap-1.5"><span>📐</span> 1. Always-Square Formats & Safe Margins</h3>
-                            <p class="text-xs">Every tile is strictly <strong>square (1:1)</strong>: <em>mTiny</em> (17.5 cm), <em>Bee-Bot</em> (15.0 cm), <em>A4 Sheet</em> (19.0 cm), and <em>A3 Sheet</em> (27.7 cm). A4 and A3 include a <strong>1 cm safe margin</strong> to avoid borderless clipping plus an inner guide frame. Configure 1×1 up to 8×8 tiles.</p>
+                            <h3 class="font-bold text-slate-900 flex items-center gap-1.5"><span>📐</span> 1. Title, Format, Pocket & Dimensions</h3>
+                            <p class="text-xs">Start by naming your mat and picking a strictly <strong>square (1:1)</strong> size: <em>mTiny</em> (17.5 cm), <em>Bee-Bot</em> (15.0 cm), <em>A4 Sheet</em> (19.0 cm), or <em>A3 Sheet</em> (27.7 cm). For <strong>transparent pocket mats</strong>, reduce tiles by <strong>-2 cm</strong> or <strong>-4 cm</strong> (glue tabs removed). Set grid from 1×1 to 8×8.</p>
                         </div>
                         <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1">
-                            <h3 class="font-bold text-slate-900 flex items-center gap-1.5"><span>🔤</span> 2. Content, Fonts & Pictograms</h3>
-                            <p class="text-xs">Add text or numbers using <strong>5 font styles</strong> (including handwriting and cursive) with auto or manual sizing. Upload/drag your own images or insert <strong>quick pictograms</strong>.</p>
+                            <h3 class="font-bold text-slate-900 flex items-center gap-1.5"><span>🖱️</span> 2. Navigation & Quick Editing</h3>
+                            <p class="text-xs"><strong>Click</strong> a tile to edit or navigate with the <strong>arrow keys</strong> (↑ ↓ ← →). <strong>Double-click</strong> any tile to type directly inside it (<em>Enter</em> saves, <em>Esc</em> cancels), and <strong>drag & drop</strong> tiles onto each other to swap them.</p>
                         </div>
                         <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1">
-                            <h3 class="font-bold text-slate-900 flex items-center gap-1.5"><span>🖼️</span> 3. Layouts & Combined Frames</h3>
-                            <p class="text-xs">Combine text and image in <strong>3 layouts</strong> (overlay, image top, or image bottom). Wrap content in a <strong>rounded frame</strong> or a <strong>perfect circle</strong> applied to <em>all together</em>, <em>text only</em>, or <em>image only</em>.</p>
+                            <h3 class="font-bold text-slate-900 flex items-center gap-1.5"><span>🔤</span> 3. Content, Images & Frames</h3>
+                            <p class="text-xs">Add text with <strong>5 fonts</strong> and auto or manual sizes, upload images, or use <strong>quick pictograms</strong>. Combine text and image in <strong>3 layouts</strong> and apply a <strong>rounded frame</strong> or <strong>circle</strong> to <em>all together</em>, <em>text only</em>, or <em>image only</em>.</p>
                         </div>
                         <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1">
-                            <h3 class="font-bold text-slate-900 flex items-center gap-1.5"><span>🎨</span> 4. Colors & Global Style</h3>
-                            <p class="text-xs">Customize background and text colors freely or pick from pastel presets. Click <strong>"Apply style to all"</strong> to unify styling across the entire mat at once.</p>
+                            <h3 class="font-bold text-slate-900 flex items-center gap-1.5"><span>🎨</span> 4. Persistent Format, Colors & Style Copy</h3>
+                            <p class="text-xs">Customize background and text colors or pick pastel presets. Your <strong>text format</strong> is automatically remembered for new tiles. Use <strong>Copy / Paste format</strong> to clone the entire style (including borders) or <strong>"Apply style to all"</strong>.</p>
                         </div>
                         <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1">
-                            <h3 class="font-bold text-slate-900 flex items-center gap-1.5"><span>🛣️</span> 5. Paths & Line Followers</h3>
-                            <p class="text-xs">Switch between <strong>Style 1</strong> (true 2 cm black line for line-following robots) and <strong>Style 2</strong> (drawn road spanning 1/3 of the tile). Click <em>Straight ↻</em> or <em>Curve ↻</em> repeatedly to rotate, or add <em>Crossroads</em>.</p>
+                            <h3 class="font-bold text-slate-900 flex items-center gap-1.5"><span>🛣️</span> 5. Paths & Black Borders</h3>
+                            <p class="text-xs">Pick <strong>Style 1</strong> (black line with <strong>custom thickness in cm</strong> preserved even when reducing tile size) or <strong>Style 2</strong> (road spanning 1/3 of the tile). Click <em>Straight ↻</em>, <em>Curve ↻</em>, or <em>Crossroads</em> repeatedly to rotate. Add <strong>1 cm black borders</strong> per side.</p>
                         </div>
                         <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1">
-                            <h3 class="font-bold text-slate-900 flex items-center gap-1.5"><span>🖨️</span> 6. Interactive Grid & 1:1 PDF Export</h3>
-                            <p class="text-xs">Drag and drop any tile onto another to swap them. Inspect the <strong>A4/A3 Sheet View (1:1)</strong> with minimap and export <strong>PDF 1:1 (By tiles)</strong> with <em>COLA</em> glue tabs or the <strong>PDF Full mat</strong>.</p>
+                            <h3 class="font-bold text-slate-900 flex items-center gap-1.5"><span>🖨️</span> 6. Preview & PDF Export</h3>
+                            <p class="text-xs">Switch to <strong>Overview</strong> or <strong>A4/A3 Sheet View (1:1)</strong> with minimap (editing is safely locked outside Edit mode). Check whether glue tabs are shown, then export <strong>PDF 1:1 (By tiles)</strong> or <strong>PDF Full mat</strong>.</p>
                         </div>
                     </div>
                 `,
@@ -926,11 +1052,14 @@
                 lblExportSection: "Exportar o taboleiro",
                 btnPdfCells: "PDF 1:1 (Por casas)",
                 btnPdfFull: "PDF Taboleiro completo",
-                tabGrid: "🧩 Vista Xeral",
+                tabGrid: "🧩 Edición",
+                tabOverview: "🗺️ Vista xeral",
+                overviewTitle: "Vista xeral",
                 tabA4: "📄 Vista de folla A4/A3 (1:1)",
                 btnClearGrid: "Limpar grade",
                 gridHelper: "Clic para editar · Arrastra para intercambiar",
-                a4Caption: "Previsualización exacta con lapelas de pegar (COLA)",
+                a4CaptionTabs: "Vista previa con lapelas para pegar",
+                a4Caption: "Previsualización exacta sen lapelas de pegar",
                 minimapLabel: "Mapa:",
                 editorTitle: "Editor de casa",
                 editingPrefix: "Editando:",
@@ -953,6 +1082,8 @@
                 lblContentLayout: "Disposición Texto + Imaxe",
                 secColors: "🎨 Cores e fondo",
                 btnApplyAll: "Aplicar estilo a todas",
+                btnCopyStyle: "Copiar formato",
+                btnPasteStyle: "Pegar formato",
                 lblBgColor: "Cor fondo",
                 lblTextColor: "Cor texto",
                 secPaths: "🛣️ Camiños",
@@ -1025,11 +1156,14 @@
                 lblExportSection: "Esportatu taula",
                 btnPdfCells: "PDF 1:1 (Lauki bakoitza)",
                 btnPdfFull: "PDF Taula osoa",
-                tabGrid: "🧩 Ikuspegi Orokorra",
+                tabGrid: "🧩 Edizioa",
+                tabOverview: "🗺️ Ikuspegi orokorra",
+                overviewTitle: "Ikuspegi orokorra",
                 tabA4: "📄 A4/A3 Orriaren ikuspegia (1:1)",
                 btnClearGrid: "Garbitu sareta",
                 gridHelper: "Egin klik editatzeko · Arrastatu trukatzeko",
-                a4Caption: "Aurreikuspen zehatza itsasteko erlaitzekin (COLA)",
+                a4CaptionTabs: "Aurreikuspena itsasteko erlaitzekin",
+                a4Caption: "Aurreikuspen zehatza itsasteko erlaitzik gabe",
                 minimapLabel: "Mapa:",
                 editorTitle: "Laukiaren editorea",
                 editingPrefix: "Editatzen:",
@@ -1052,6 +1186,8 @@
                 lblContentLayout: "Testua + Irudia antolaketa",
                 secColors: "🎨 Koloreak eta atzeko planoa",
                 btnApplyAll: "Aplikatu estiloa guztiei",
+                btnCopyStyle: "Kopiatu formatua",
+                btnPasteStyle: "Itsatsi formatua",
                 lblBgColor: "Atzeko kolorea",
                 lblTextColor: "Testuaren kolorea",
                 secPaths: "🛣️ Bideak",
@@ -1167,10 +1303,12 @@
             setTextById('ui-btn-pdf-full', tr.btnPdfFull);
 
             setTextById('tabGridBtn', tr.tabGrid);
+            setTextById('tabOverviewBtn', tr.tabOverview);
+            setTextById('ui-overview-title', tr.overviewTitle);
             setTextById('tabA4Btn', tr.tabA4);
             setTextById('ui-btn-clear-grid', tr.btnClearGrid);
             setTextById('ui-grid-helper', tr.gridHelper);
-            setTextById('ui-a4-preview-caption', tr.a4Caption);
+            updateA4PreviewCaption();
             setTextById('ui-minimap-label', tr.minimapLabel);
 
             setTextById('ui-editor-title', tr.editorTitle);
@@ -1196,6 +1334,8 @@
 
             setTextById('ui-sec-colors', tr.secColors);
             setTextById('ui-btn-apply-all-txt', tr.btnApplyAll);
+            setTextById('ui-btn-copy-style', tr.btnCopyStyle);
+            setTextById('ui-btn-paste-style', tr.btnPasteStyle);
             setTextById('ui-lbl-bg-color', tr.lblBgColor);
             setTextById('ui-lbl-text-color', tr.lblTextColor);
             setTextById('ui-sec-paths', tr.secPaths);
@@ -1299,7 +1439,7 @@
         }
 
         function updateDimensionSummary() {
-            const spec = FORMAT_SPECS[state.format];
+            const spec = getEffectiveCellSpec();
             const totalW = (spec.widthCm * state.cols).toFixed(1).replace('.', ',');
             const totalH = (spec.heightCm * state.rows).toFixed(1).replace('.', ',');
             const dimEl = document.getElementById('totalDimensionsLabel');
@@ -1309,6 +1449,7 @@
         }
 
         function selectCell(r, c) {
+            if (state.selected.r === r && state.selected.c === c) return;
             state.selected = { r, c };
             syncEditorWithSelectedCell();
             renderGrid();
@@ -1316,6 +1457,56 @@
                 renderA4Preview();
                 renderSheetMinimap();
             }
+        }
+
+        function startInlineCellEdit(r, c, cellDiv) {
+            if (cellDiv.querySelector('input[data-inline-edit="true"]')) return;
+            state.selected = { r, c };
+            syncEditorWithSelectedCell();
+
+            const cell = state.cells[r][c];
+            const wasEmpty = !(cell.text && cell.text.trim().length > 0);
+            const fontCfg = FONT_MAP[wasEmpty ? state.defaultTextStyle.fontFamily : cell.fontFamily] || FONT_MAP.standard;
+            const input = document.createElement('input');
+            input.type = 'text';
+            input.value = cell.text || '';
+            input.dataset.inlineEdit = 'true';
+            input.placeholder = '...';
+            input.className = 'absolute inset-x-1.5 top-1/2 -translate-y-1/2 z-30 text-center font-bold bg-white/95 border-2 border-indigo-600 rounded-lg px-1.5 py-1 shadow-lg focus:outline-none';
+            input.style.fontFamily = fontCfg.css;
+            input.style.color = (wasEmpty ? state.defaultTextStyle.textColor : cell.textColor) || '#0f172a';
+            input.style.fontSize = `${Math.max(12, Math.min(20, Math.round(cellDiv.clientWidth * 0.14)))}px`;
+
+            let finished = false;
+            const finish = (save) => {
+                if (finished) return;
+                finished = true;
+                if (save) {
+                    if (wasEmpty && input.value.trim().length > 0) {
+                        applyDefaultTextStyleToCell(cell);
+                    }
+                    cell.text = input.value;
+                    syncEditorWithSelectedCell();
+                }
+                renderAll();
+            };
+
+            input.addEventListener('click', (e) => e.stopPropagation());
+            input.addEventListener('dblclick', (e) => e.stopPropagation());
+            input.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    finish(true);
+                } else if (e.key === 'Escape') {
+                    e.preventDefault();
+                    finish(false);
+                }
+            });
+            input.addEventListener('blur', () => finish(true));
+
+            cellDiv.appendChild(input);
+            input.focus();
+            input.select();
         }
 
         // --- CELL EDITOR ACTIONS ---
@@ -1420,6 +1611,7 @@
         }
 
         function setTextFrame(frame) {
+            state.defaultTextStyle.textFrame = frame;
             getSelectedCell().textFrame = frame;
             syncEditorWithSelectedCell();
             renderAll();
@@ -1451,18 +1643,21 @@
         }
 
         function setFrameTarget(target) {
+            state.defaultTextStyle.frameTarget = target;
             getSelectedCell().frameTarget = target;
             syncEditorWithSelectedCell();
             renderAll();
         }
 
         function setContentLayout(layout) {
+            state.defaultTextStyle.contentLayout = layout;
             getSelectedCell().contentLayout = layout;
             syncEditorWithSelectedCell();
             renderAll();
         }
 
         function setQuickBg(bg, txt) {
+            state.defaultTextStyle.textColor = txt;
             const cell = getSelectedCell();
             cell.bgColor = bg;
             cell.textColor = txt;
@@ -1476,13 +1671,24 @@
             const b2 = document.getElementById('pathStyle2Btn');
             if (b1 && b2) {
                 if (style === 'line') {
-                    b1.className = 'p-1.5 rounded-lg border-2 border-indigo-600 bg-indigo-50 text-indigo-800 text-[10px] font-bold flex items-center gap-1.5 transition';
-                    b2.className = 'p-1.5 rounded-lg border border-slate-200 bg-white text-slate-600 text-[10px] font-semibold flex items-center gap-1.5 transition';
+                    b1.className = 'p-1 rounded-lg border-2 border-indigo-600 bg-indigo-50 text-indigo-800 text-[10px] font-bold flex items-center justify-center gap-1 transition whitespace-nowrap';
+                    b2.className = 'p-1 rounded-lg border border-slate-200 bg-white text-slate-600 text-[10px] font-semibold flex items-center justify-center gap-1 transition whitespace-nowrap';
                 } else {
-                    b1.className = 'p-1.5 rounded-lg border border-slate-200 bg-white text-slate-600 text-[10px] font-semibold flex items-center gap-1.5 transition';
-                    b2.className = 'p-1.5 rounded-lg border-2 border-indigo-600 bg-indigo-50 text-indigo-800 text-[10px] font-bold flex items-center gap-1.5 transition';
+                    b1.className = 'p-1 rounded-lg border border-slate-200 bg-white text-slate-600 text-[10px] font-semibold flex items-center justify-center gap-1 transition whitespace-nowrap';
+                    b2.className = 'p-1 rounded-lg border-2 border-indigo-600 bg-indigo-50 text-indigo-800 text-[10px] font-bold flex items-center justify-center gap-1 transition whitespace-nowrap';
                 }
             }
+            const widthWrap = document.getElementById('blackLineWidthWrap');
+            if (widthWrap) {
+                widthWrap.classList.toggle('hidden', style !== 'line');
+            }
+            renderAll();
+        }
+
+        function setBlackLineWidth(val) {
+            const parsed = parseFloat(val);
+            if (isNaN(parsed)) return;
+            state.blackLineWidthCm = Math.max(0.5, Math.min(5.0, parsed));
             renderAll();
         }
 
@@ -1668,6 +1874,53 @@
             showToast('Estil aplicat a totes les caselles!');
         }
 
+        function copyCellStyle() {
+            const src = getSelectedCell();
+            state.copiedStyle = {
+                fontFamily: src.fontFamily || 'standard',
+                textSize: src.textSize || 'auto',
+                textFrame: src.textFrame || 'none',
+                frameTarget: src.frameTarget || 'all',
+                contentLayout: src.contentLayout || 'overlay',
+                bgColor: src.bgColor || '#ffffff',
+                textColor: src.textColor || '#0f172a',
+                borders: src.borders ? { ...src.borders } : { top: false, right: false, bottom: false, left: false }
+            };
+            const pasteBtn = document.getElementById('pasteStyleBtn');
+            if (pasteBtn) {
+                pasteBtn.disabled = false;
+                pasteBtn.className = 'py-1 px-1.5 rounded-lg border-2 border-indigo-600 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-[9px] font-bold flex items-center justify-center gap-1 transition cursor-pointer';
+            }
+            showToast('Format copiat!');
+        }
+
+        function pasteCellStyle() {
+            if (!state.copiedStyle) return;
+            const dst = getSelectedCell();
+            const st = state.copiedStyle;
+            dst.fontFamily = st.fontFamily;
+            dst.textSize = st.textSize;
+            dst.textFrame = st.textFrame;
+            dst.frameTarget = st.frameTarget;
+            dst.contentLayout = st.contentLayout;
+            dst.bgColor = st.bgColor;
+            dst.textColor = st.textColor;
+            dst.borders = { ...st.borders };
+
+            state.defaultTextStyle = {
+                fontFamily: st.fontFamily,
+                textSize: st.textSize,
+                textColor: st.textColor,
+                textFrame: st.textFrame,
+                frameTarget: st.frameTarget,
+                contentLayout: st.contentLayout
+            };
+
+            syncEditorWithSelectedCell();
+            renderAll();
+            showToast('Format enganxat!');
+        }
+
         // --- MODALS & TABS ---
         function openConfirmModal() {
             document.getElementById('confirmClearModal').classList.remove('hidden');
@@ -1693,22 +1946,50 @@
         function switchPreviewTab(tab) {
             state.activeTab = tab;
             const gridTabBtn = document.getElementById('tabGridBtn');
+            const overviewTabBtn = document.getElementById('tabOverviewBtn');
             const a4TabBtn = document.getElementById('tabA4Btn');
             const gridBox = document.getElementById('gridPreviewContainer');
+            const overviewBox = document.getElementById('overviewPreviewContainer');
             const a4Box = document.getElementById('a4PreviewContainer');
 
+            const activeCls = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-indigo-700 shadow-xs transition';
+            const inactiveCls = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition';
+
+            if (gridTabBtn) gridTabBtn.className = tab === 'grid' ? activeCls : inactiveCls;
+            if (overviewTabBtn) overviewTabBtn.className = tab === 'overview' ? activeCls : inactiveCls;
+            if (a4TabBtn) a4TabBtn.className = tab === 'a4' ? activeCls : inactiveCls;
+
+            if (gridBox) gridBox.classList.toggle('hidden', tab !== 'grid');
+            if (overviewBox) overviewBox.classList.toggle('hidden', tab !== 'overview');
+            if (a4Box) a4Box.classList.toggle('hidden', tab !== 'a4');
+
+            // Només permet editar en la pestanya d'Edició
+            const isEditable = tab === 'grid';
+            const editorAside = document.getElementById('cellEditorAside');
+            const clearGridBtn = document.getElementById('clearGridBtn');
+            const gridHelper = document.getElementById('ui-grid-helper');
+
+            if (editorAside) {
+                editorAside.classList.toggle('opacity-50', !isEditable);
+                editorAside.classList.toggle('pointer-events-none', !isEditable);
+                editorAside.classList.toggle('select-none', !isEditable);
+                editorAside.setAttribute('aria-disabled', String(!isEditable));
+            }
+            if (clearGridBtn) {
+                clearGridBtn.disabled = !isEditable;
+                clearGridBtn.classList.toggle('opacity-40', !isEditable);
+                clearGridBtn.classList.toggle('cursor-not-allowed', !isEditable);
+            }
+            if (gridHelper) {
+                gridHelper.classList.toggle('xl:inline', isEditable);
+            }
+
             if (tab === 'a4') {
-                if (gridTabBtn) gridTabBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition';
-                if (a4TabBtn) a4TabBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-indigo-700 shadow-xs transition';
-                if (gridBox) gridBox.classList.add('hidden');
-                if (a4Box) a4Box.classList.remove('hidden');
                 renderSheetMinimap();
                 renderA4Preview();
+            } else if (tab === 'overview') {
+                renderOverviewCanvas();
             } else {
-                if (gridTabBtn) gridTabBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-indigo-700 shadow-xs transition';
-                if (a4TabBtn) a4TabBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition';
-                if (a4Box) a4Box.classList.add('hidden');
-                if (gridBox) gridBox.classList.remove('hidden');
                 renderGrid();
             }
         }
@@ -1831,10 +2112,10 @@
             let inner = '';
 
             // Exact physical proportions in a 100x100 square viewBox:
-            // - Style 1 (black line): 2.0 cm real width relative to cell width
+            // - Style 1 (black line): custom real width in cm relative to cell width
             // - Style 2 (drawn road): exactly 1/3 (33.33%) of the cell width
-            const spec = FORMAT_SPECS[state.format] || FORMAT_SPECS.mtiny;
-            const blackLineUnits = ((2.0 / spec.widthCm) * 100).toFixed(2);
+            const spec = getEffectiveCellSpec();
+            const blackLineUnits = (((state.blackLineWidthCm || 2.0) / spec.widthCm) * 100).toFixed(2);
             const roadOuterUnits = (100 / 3).toFixed(2);
             const roadInnerUnits = ((100 / 3) * 0.78).toFixed(2);
 
@@ -1902,6 +2183,10 @@
                     }`;
 
                     div.onclick = () => selectCell(r, c);
+                    div.ondblclick = (e) => {
+                        e.stopPropagation();
+                        startInlineCellEdit(r, c, div);
+                    };
 
                     div.ondragstart = (e) => {
                         draggedCellCoords = { r, c };
@@ -1937,7 +2222,7 @@
                     const b = cell.borders;
                     let borderPx = 0;
                     if (b && (b.top || b.right || b.bottom || b.left)) {
-                        const spec = FORMAT_SPECS[state.format] || FORMAT_SPECS.mtiny;
+                        const spec = getEffectiveCellSpec();
                         borderPx = Math.max(2, Math.round((1.0 / spec.widthCm) * cellW));
                         const borderOverlay = document.createElement('div');
                         borderOverlay.className = 'absolute inset-0 pointer-events-none z-20';
@@ -2163,7 +2448,7 @@
                 ctx.lineCap = 'round';
                 ctx.lineJoin = 'round';
                 const baseDim = Math.min(w, h);
-                const spec = FORMAT_SPECS[state.format] || FORMAT_SPECS.mtiny;
+                const spec = getEffectiveCellSpec();
                 const pxPerCm = w / spec.widthCm;
 
                 if (state.activePathStyle === 'dirt') {
@@ -2184,7 +2469,7 @@
                     ctx.restore();
                 } else {
                     ctx.strokeStyle = '#0f172a';
-                    ctx.lineWidth = 2.0 * pxPerCm;
+                    ctx.lineWidth = (state.blackLineWidthCm || 2.0) * pxPerCm;
                     strokeSegmentsOnCanvas(ctx, segs);
                 }
             }
@@ -2193,7 +2478,7 @@
             const cb = cell.borders;
             let bThick = 0;
             if (cb && (cb.top || cb.right || cb.bottom || cb.left)) {
-                const spec = FORMAT_SPECS[state.format] || FORMAT_SPECS.mtiny;
+                const spec = getEffectiveCellSpec();
                 bThick = (1.0 / spec.widthCm) * w;
                 ctx.save();
                 ctx.fillStyle = '#0f172a';
@@ -2342,7 +2627,7 @@
         }
 
         function drawSheetPreviewOnCanvas(ctx, r, c, sheetW, sheetH) {
-            const spec = FORMAT_SPECS[state.format] || FORMAT_SPECS.mtiny;
+            const spec = getEffectiveCellSpec();
             const pxPerCm = sheetW / (state.format === 'a3' ? 29.7 : 21.0);
             const cellW = spec.widthCm * pxPerCm;
             const cellH = spec.heightCm * pxPerCm;
@@ -2352,72 +2637,76 @@
             ctx.fillStyle = '#ffffff';
             ctx.fillRect(0, 0, sheetW, sheetH);
 
-            // Glue tabs (COLA) on bottom and right edges when there is a neighbor tile
-            const tabDepth = Math.min(0.85 * pxPerCm, (sheetW - cellW) * 0.42);
+            // Glue tabs (COLA) on bottom and right edges when there is a neighbor tile (omitted in transparent pocket mode)
+            const hasTabs = (state.pocketReductionCm || 0) === 0;
+            const tabDepth = hasTabs ? Math.min(0.85 * pxPerCm, (sheetW - cellW) * 0.42) : 0;
             const slant = tabDepth * 0.6;
-            ctx.save();
-            ctx.fillStyle = '#f1f5f9';
-            ctx.strokeStyle = '#94a3b8';
-            ctx.lineWidth = Math.max(1, 0.03 * pxPerCm);
-            ctx.setLineDash([0.15 * pxPerCm, 0.1 * pxPerCm]);
-
-            if (c < state.cols - 1 && tabDepth > 4) {
-                ctx.beginPath();
-                ctx.moveTo(x0 + cellW, y0);
-                ctx.lineTo(x0 + cellW + tabDepth, y0 + slant);
-                ctx.lineTo(x0 + cellW + tabDepth, y0 + cellH - slant);
-                ctx.lineTo(x0 + cellW, y0 + cellH);
-                ctx.closePath();
-                ctx.fill();
-                ctx.stroke();
-
+            if (hasTabs) {
                 ctx.save();
-                ctx.fillStyle = '#64748b';
-                ctx.font = `700 ${Math.round(tabDepth * 0.45)}px Inter, sans-serif`;
-                ctx.textAlign = 'center';
-                ctx.textBaseline = 'middle';
-                ctx.translate(x0 + cellW + tabDepth * 0.52, y0 + cellH / 2);
-                ctx.rotate(Math.PI / 2);
-                ctx.fillText('COLA', 0, 0);
+                ctx.fillStyle = '#f1f5f9';
+                ctx.strokeStyle = '#94a3b8';
+                ctx.lineWidth = Math.max(1, 0.03 * pxPerCm);
+                ctx.setLineDash([0.15 * pxPerCm, 0.1 * pxPerCm]);
+
+                if (c < state.cols - 1 && tabDepth > 4) {
+                    ctx.beginPath();
+                    ctx.moveTo(x0 + cellW, y0);
+                    ctx.lineTo(x0 + cellW + tabDepth, y0 + slant);
+                    ctx.lineTo(x0 + cellW + tabDepth, y0 + cellH - slant);
+                    ctx.lineTo(x0 + cellW, y0 + cellH);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.stroke();
+
+                    ctx.save();
+                    ctx.fillStyle = '#64748b';
+                    ctx.font = `700 ${Math.round(tabDepth * 0.45)}px Inter, sans-serif`;
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.translate(x0 + cellW + tabDepth * 0.52, y0 + cellH / 2);
+                    ctx.rotate(Math.PI / 2);
+                    ctx.fillText('COLA', 0, 0);
+                    ctx.restore();
+                }
+
+                if (r < state.rows - 1 && tabDepth > 4) {
+                    ctx.beginPath();
+                    ctx.moveTo(x0, y0 + cellH);
+                    ctx.lineTo(x0 + slant, y0 + cellH + tabDepth);
+                    ctx.lineTo(x0 + cellW - slant, y0 + cellH + tabDepth);
+                    ctx.lineTo(x0 + cellW, y0 + cellH);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#64748b';
+                    ctx.font = `700 ${Math.round(tabDepth * 0.45)}px Inter, sans-serif`;
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText('COLA', x0 + cellW / 2, y0 + cellH + tabDepth * 0.52);
+                }
                 ctx.restore();
             }
 
-            if (r < state.rows - 1 && tabDepth > 4) {
-                ctx.beginPath();
-                ctx.moveTo(x0, y0 + cellH);
-                ctx.lineTo(x0 + slant, y0 + cellH + tabDepth);
-                ctx.lineTo(x0 + cellW - slant, y0 + cellH + tabDepth);
-                ctx.lineTo(x0 + cellW, y0 + cellH);
-                ctx.closePath();
-                ctx.fill();
-                ctx.stroke();
-
-                ctx.fillStyle = '#64748b';
-                ctx.font = `700 ${Math.round(tabDepth * 0.45)}px Inter, sans-serif`;
-                ctx.textAlign = 'center';
-                ctx.textBaseline = 'middle';
-                ctx.fillText('COLA', x0 + cellW / 2, y0 + cellH + tabDepth * 0.52);
-            }
-            ctx.restore();
-
-            // Tile content
+            // Draw actual cell content at true 1:1 scale
             drawCellOnCanvas(ctx, state.cells[r][c], x0, y0, cellW, cellH);
 
-            // Cut border
+            // Cut outline around the tile
             ctx.save();
             ctx.strokeStyle = '#334155';
             ctx.lineWidth = Math.max(1.5, 0.04 * pxPerCm);
             ctx.strokeRect(x0, y0, cellW, cellH);
+            ctx.restore();
 
-            // Header & footer sheet info
-            ctx.fillStyle = '#475569';
-            ctx.font = `600 ${Math.max(11, Math.round(0.32 * pxPerCm))}px Inter, sans-serif`;
-            ctx.textAlign = 'left';
-            ctx.textBaseline = 'bottom';
-            ctx.fillText(`${state.title || 'Taulell Robot'} — (${r + 1}, ${c + 1})`, x0, y0 - 0.18 * pxPerCm);
-
-            ctx.textAlign = 'right';
-            ctx.fillText(`${spec.widthCm.toFixed(1)} × ${spec.heightCm.toFixed(1)} cm (1:1)`, x0 + cellW, y0 - 0.18 * pxPerCm);
+            // Coordinate & format footer caption
+            ctx.save();
+            ctx.fillStyle = '#64748b';
+            ctx.font = `600 ${Math.max(10, Math.round(0.32 * pxPerCm))}px Inter, sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'top';
+            const footerLabel = `${state.title ? state.title + ' — ' : ''}(${r + 1}, ${c + 1}) · ${spec.label}`;
+            const footerOffset = (hasTabs && r < state.rows - 1) ? tabDepth + 0.25 * pxPerCm : 0.35 * pxPerCm;
+            ctx.fillText(footerLabel, sheetW / 2, Math.min(sheetH - 0.55 * pxPerCm, y0 + cellH + footerOffset));
             ctx.restore();
         }
 
@@ -2427,15 +2716,49 @@
             const isA3 = state.format === 'a3';
             const paperW = isA3 ? 29.7 : 21.0;
             const paperH = isA3 ? 42.0 : 29.7;
-            const scale = 32;
-            canvas.width = Math.round(paperW * scale);
-            canvas.height = Math.round(paperH * scale);
+            const pxPerCm = 30;
+            canvas.width = Math.round(paperW * pxPerCm);
+            canvas.height = Math.round(paperH * pxPerCm);
             const ctx = canvas.getContext('2d');
             drawSheetPreviewOnCanvas(ctx, state.selected.r, state.selected.c, canvas.width, canvas.height);
         }
 
+        function renderOverviewCanvas() {
+            const canvas = document.getElementById('overviewCanvas');
+            if (!canvas) return;
+            const spec = getEffectiveCellSpec();
+            const cellPx = Math.max(120, Math.min(260, Math.floor(1400 / Math.max(state.rows, state.cols))));
+            const totalW = state.cols * cellPx;
+            const totalH = state.rows * cellPx;
+            canvas.width = totalW;
+            canvas.height = totalH;
+
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, totalW, totalH);
+
+            for (let r = 0; r < state.rows; r++) {
+                for (let c = 0; c < state.cols; c++) {
+                    drawCellOnCanvas(ctx, state.cells[r][c], c * cellPx, r * cellPx, cellPx, cellPx);
+                    ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
+                    ctx.lineWidth = 1;
+                    ctx.strokeRect(c * cellPx, r * cellPx, cellPx, cellPx);
+                }
+            }
+
+            const sub = document.getElementById('ui-overview-subtitle');
+            if (sub) {
+                const wCm = (spec.widthCm * state.cols).toFixed(1).replace('.', ',');
+                const hCm = (spec.heightCm * state.rows).toFixed(1).replace('.', ',');
+                sub.textContent = `${state.title ? state.title + ' · ' : ''}${wCm} × ${hCm} cm (${state.cols}×${state.rows})`;
+            }
+        }
+
         function renderAll() {
             renderGrid();
+            if (state.activeTab === 'overview') {
+                renderOverviewCanvas();
+            }
             if (state.activeTab === 'a4') {
                 renderSheetMinimap();
                 renderA4Preview();
@@ -2486,46 +2809,67 @@
                 return;
             }
             const { jsPDF } = window.jspdf;
-            const spec = FORMAT_SPECS[state.format];
-            const totalW = spec.widthCm * state.cols + 2.0;
-            const totalH = spec.heightCm * state.rows + 2.4;
-            const orientation = totalW > totalH ? 'landscape' : 'portrait';
+            const spec = getEffectiveCellSpec();
+            const isLandscape = state.cols > state.rows;
+            const orientation = isLandscape ? 'landscape' : 'portrait';
+            const paperW = isLandscape ? 29.7 : 21.0;
+            const paperH = isLandscape ? 21.0 : 29.7;
 
             const doc = new jsPDF({
                 orientation,
                 unit: 'cm',
-                format: [Math.max(totalW, totalH), Math.min(totalW, totalH)]
+                format: 'a4'
             });
 
-            const pxPerCm = 80;
+            // High-resolution render of the complete mat
+            const pxPerCell = Math.max(160, Math.min(360, Math.floor(2000 / Math.max(state.rows, state.cols))));
             const fullCanvas = document.createElement('canvas');
-            fullCanvas.width = Math.round(spec.widthCm * state.cols * pxPerCm);
-            fullCanvas.height = Math.round(spec.heightCm * state.rows * pxPerCm);
+            fullCanvas.width = state.cols * pxPerCell;
+            fullCanvas.height = state.rows * pxPerCell;
             const fCtx = fullCanvas.getContext('2d');
+            fCtx.fillStyle = '#ffffff';
+            fCtx.fillRect(0, 0, fullCanvas.width, fullCanvas.height);
 
             for (let r = 0; r < state.rows; r++) {
                 for (let c = 0; c < state.cols; c++) {
-                    const cw = spec.widthCm * pxPerCm;
-                    const ch = spec.heightCm * pxPerCm;
-                    drawCellOnCanvas(fCtx, state.cells[r][c], c * cw, r * ch, cw, ch);
+                    drawCellOnCanvas(fCtx, state.cells[r][c], c * pxPerCell, r * pxPerCell, pxPerCell, pxPerCell);
                     fCtx.strokeStyle = '#94a3b8';
-                    fCtx.lineWidth = 2;
-                    fCtx.strokeRect(c * cw, r * ch, cw, ch);
+                    fCtx.lineWidth = Math.max(1.5, pxPerCell * 0.008);
+                    fCtx.strokeRect(c * pxPerCell, r * pxPerCell, pxPerCell, pxPerCell);
                 }
             }
 
-            doc.addImage(fullCanvas.toDataURL('image/png'), 'PNG', 1.0, 1.4, spec.widthCm * state.cols, spec.heightCm * state.rows);
+            // Fit complete mat inside a single A4 page with clean margins
+            const marginX = 1.2;
+            const headerSpace = 1.8;
+            const marginBottom = 1.2;
+            const availW = paperW - marginX * 2;
+            const availH = paperH - headerSpace - marginBottom;
+
+            const matAspect = state.cols / state.rows;
+            let drawW = availW;
+            let drawH = drawW / matAspect;
+            if (drawH > availH) {
+                drawH = availH;
+                drawW = drawH * matAspect;
+            }
+            const x0 = (paperW - drawW) / 2;
+            const y0 = headerSpace + (availH - drawH) / 2;
+
+            doc.setFontSize(12);
+            doc.setTextColor(15, 23, 42);
+            const totalWcm = (spec.widthCm * state.cols).toFixed(1).replace('.', ',');
+            const totalHcm = (spec.heightCm * state.rows).toFixed(1).replace('.', ',');
+            doc.text(`${state.title || 'Taulell Robot'} (${totalWcm} × ${totalHcm} cm · ${state.cols}×${state.rows})`, paperW / 2, 1.15, { align: 'center' });
+
+            doc.addImage(fullCanvas.toDataURL('image/png'), 'PNG', x0, y0, drawW, drawH);
             doc.setDrawColor(15, 23, 42);
             doc.setLineWidth(0.05);
-            doc.rect(1.0, 1.4, spec.widthCm * state.cols, spec.heightCm * state.rows);
-
-            doc.setFontSize(11);
-            doc.setTextColor(15, 23, 42);
-            doc.text(`${state.title || 'Taulell Robot'} (${(spec.widthCm * state.cols).toFixed(1)}×${(spec.heightCm * state.rows).toFixed(1)} cm)`, 1.0, 1.0);
+            doc.rect(x0, y0, drawW, drawH);
 
             const safeName = (state.title || 'taulell_robot').toLowerCase().replace(/[^a-z0-9_-]+/gi, '_');
-            doc.save(`${safeName}_complet.pdf`);
-            showToast('PDF del taulell complet descarregat!');
+            doc.save(`${safeName}_complet_A4.pdf`);
+            showToast('PDF del taulell complet en un sol full A4 descarregat!');
         }
 
         // --- INITIALIZATION & LIVE INPUT LISTENERS ---
@@ -2542,7 +2886,12 @@
             const textInput = document.getElementById('cellTextInput');
             if (textInput) {
                 textInput.addEventListener('input', (e) => {
-                    getSelectedCell().text = e.target.value;
+                    const cell = getSelectedCell();
+                    const wasEmpty = !(cell.text && cell.text.trim().length > 0);
+                    if (wasEmpty && e.target.value.trim().length > 0) {
+                        applyDefaultTextStyleToCell(cell);
+                    }
+                    cell.text = e.target.value;
                     syncEditorWithSelectedCell();
                     renderAll();
                 });
@@ -2551,6 +2900,7 @@
             const fontSelect = document.getElementById('cellFontSelect');
             if (fontSelect) {
                 fontSelect.addEventListener('change', (e) => {
+                    state.defaultTextStyle.fontFamily = e.target.value;
                     getSelectedCell().fontFamily = e.target.value;
                     renderAll();
                 });
@@ -2559,6 +2909,7 @@
             const textSizeSelect = document.getElementById('cellTextSizeSelect');
             if (textSizeSelect) {
                 textSizeSelect.addEventListener('change', (e) => {
+                    state.defaultTextStyle.textSize = e.target.value;
                     getSelectedCell().textSize = e.target.value;
                     renderAll();
                 });
@@ -2577,6 +2928,7 @@
             const tcInput = document.getElementById('cellTextColorInput');
             if (tcInput) {
                 tcInput.addEventListener('input', (e) => {
+                    state.defaultTextStyle.textColor = e.target.value;
                     getSelectedCell().textColor = e.target.value;
                     const lbl = document.getElementById('textColorHexLabel');
                     if (lbl) lbl.textContent = e.target.value.toLowerCase();
@@ -2605,6 +2957,34 @@
 
             window.addEventListener('resize', renderAll);
 
+            // Navegació per les caselles amb les tecles de direcció
+            window.addEventListener('keydown', (e) => {
+                const active = document.activeElement;
+                const tag = active ? active.tagName.toLowerCase() : '';
+                if (tag === 'input' || tag === 'textarea' || tag === 'select' || (active && active.isContentEditable)) {
+                    return;
+                }
+
+                let { r, c } = state.selected;
+                if (e.key === 'ArrowUp') {
+                    e.preventDefault();
+                    r = Math.max(0, r - 1);
+                } else if (e.key === 'ArrowDown') {
+                    e.preventDefault();
+                    r = Math.min(state.rows - 1, r + 1);
+                } else if (e.key === 'ArrowLeft') {
+                    e.preventDefault();
+                    c = Math.max(0, c - 1);
+                } else if (e.key === 'ArrowRight') {
+                    e.preventDefault();
+                    c = Math.min(state.cols - 1, c + 1);
+                } else {
+                    return;
+                }
+
+                selectCell(r, c);
+            });
+
             setLanguage('ca');
             selectFormat('mtiny');
             syncEditorWithSelectedCell();
@@ -2613,6 +2993,7 @@
 
         Object.assign(window, {
             selectFormat,
+            setPocketReduction,
             updateDimensions,
             selectCell,
             setTextFrame,
@@ -2620,6 +3001,7 @@
             setContentLayout,
             setQuickBg,
             setPathStyle,
+            setBlackLineWidth,
             applyPathPreset,
             cycleStraightPath,
             cycleCurvePath,
@@ -2633,6 +3015,8 @@
             removeCellImage,
             clearSelectedCell,
             duplicateStyleToAll,
+            copyCellStyle,
+            pasteCellStyle,
             openConfirmModal,
             closeConfirmModal,
             executeClearAllGrid,
